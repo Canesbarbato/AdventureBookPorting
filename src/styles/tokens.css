@@ -1,0 +1,32 @@
+:root {
+  /* Palette: dark leather, worn parchment, antique brass, crimson & sage */
+  --bg-canvas: #100d0b;
+  --bg-surface: #191510;
+  --bg-elevated: #241d15;
+  --bg-interactive: #30251a;
+  --border-subtle: #51412f;
+  --border-accent: #8c6d32;
+
+  --text-primary: #efe3c9;
+  --text-secondary: #c3b294;
+  --text-muted: #978568;
+
+  --accent-gold: #d4a84f;
+  --accent-gold-hover: #e5bc67;
+  --accent-crimson: #c94a4a;
+  --accent-crimson-bg: rgba(201, 74, 74, 0.14);
+  --accent-emerald: #78905b;
+  --accent-emerald-bg: rgba(120, 144, 91, 0.18);
+
+  /* Typography */
+  --font-story: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Spacing & Radii */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --touch-min: 48px;
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+}

@@ -1,0 +1,218 @@
+{
+  "id": "test-ashen-causeway",
+  "title": "The Ashen Causeway",
+  "subtitle": "Engine Verification Fixture",
+  "author": "Synthetic Test Fixture",
+  "version": "1.0.0",
+  "summary": "A compact synthetic test adventure exercising branching, items, conditions, dice checks, combat, victory, and death.",
+  "estimatedMinutes": 5,
+  "startingNodeId": "causeway-gate",
+  "nodes": {
+    "causeway-gate": {
+      "id": "causeway-gate",
+      "title": "The Flooded Causeway",
+      "paragraphs": [
+        "Cold mist rolls across the sunken flagstones of the old causeway. Beside the broken arch stands a listing timber watchbox."
+      ],
+      "imagePlaceholder": {
+        "caption": "Fog over a stone causeway and ruined watchbox",
+        "aspect": "landscape"
+      },
+      "choices": [
+        {
+          "id": "inspect-watchbox",
+          "label": "Search the abandoned watchbox",
+          "target": "watchbox-ruin"
+        },
+        {
+          "id": "rush-fork",
+          "label": "Head straight toward the causeway fork",
+          "target": "causeway-fork"
+        }
+      ]
+    },
+    "watchbox-ruin": {
+      "id": "watchbox-ruin",
+      "title": "The Listing Watchbox",
+      "paragraphs": [
+        "Beneath fallen slate you uncover a dry iron lantern and a small leather pouch."
+      ],
+      "onEnterEffects": [
+        {
+          "type": "addItem",
+          "item": {
+            "id": "iron-lantern",
+            "name": "Iron Lantern",
+            "description": "A shuttered oil lantern that pierces thick mist.",
+            "category": "special"
+          }
+        },
+        {
+          "type": "modifyGold",
+          "delta": 5
+        },
+        {
+          "type": "setFlag",
+          "flag": "searchedWatchbox",
+          "value": true
+        }
+      ],
+      "choices": [
+        {
+          "id": "leave-watchbox",
+          "label": "Continue to the causeway fork",
+          "target": "causeway-fork"
+        }
+      ]
+    },
+    "causeway-fork": {
+      "id": "causeway-fork",
+      "title": "The Mist-Shrouded Fork",
+      "paragraphs": [
+        "The flagstones split into a flooded low road and a narrow cliffside shelf veiled in grey vapor."
+      ],
+      "choices": [
+        {
+          "id": "use-lantern-ledge",
+          "label": "Illuminate the cliffside shelf with your Iron Lantern",
+          "target": "hidden-ledge",
+          "conditions": [
+            {
+              "type": "hasItem",
+              "itemId": "iron-lantern"
+            }
+          ],
+          "disabledHint": "Requires an Iron Lantern"
+        },
+        {
+          "id": "wade-crossing",
+          "label": "Wade across the flooded low road",
+          "target": "sunken-crossing"
+        }
+      ]
+    },
+    "hidden-ledge": {
+      "id": "hidden-ledge",
+      "title": "The Dry Cliff Ledge",
+      "paragraphs": [
+        "Your lantern reveals solid stone steps above the waterline. You find a sprig of moonleaf tucked into a dry crevice."
+      ],
+      "onEnterEffects": [
+        {
+          "type": "addItem",
+          "item": {
+            "id": "moonleaf-salve",
+            "name": "Moonleaf Salve",
+            "description": "Restores 4 Endurance when applied.",
+            "category": "consumable",
+            "effects": [
+              {
+                "type": "modifyEndurance",
+                "delta": 4
+              }
+            ]
+          }
+        }
+      ],
+      "choices": [
+        {
+          "id": "enter-courtyard-safe",
+          "label": "Climb into the outer courtyard",
+          "target": "outer-courtyard"
+        }
+      ]
+    },
+    "sunken-crossing": {
+      "id": "sunken-crossing",
+      "title": "The Sunken Crossing",
+      "paragraphs": [
+        "Dark currents tug at your boots as loose stones shift underfoot. Test your footing against the tide."
+      ],
+      "diceCheck": {
+        "prompt": "Roll on the Random Number Table (0-9) to cross safely",
+        "rollType": "table",
+        "outcomes": [
+          {
+            "min": 0,
+            "max": 3,
+            "label": "Lose your footing in the freezing water (-4 Endurance)",
+            "target": "outer-courtyard",
+            "effects": [
+              {
+                "type": "modifyEndurance",
+                "delta": -4
+              }
+            ]
+          },
+          {
+            "min": 4,
+            "max": 9,
+            "label": "Cross the submerged stones cleanly",
+            "target": "outer-courtyard"
+          }
+        ]
+      },
+      "choices": []
+    },
+    "outer-courtyard": {
+      "id": "outer-courtyard",
+      "title": "The Outer Courtyard",
+      "paragraphs": [
+        "An armored construct rises beside the beacon tower gate, blocking the threshold with a rusted halberd."
+      ],
+      "choices": [
+        {
+          "id": "engage-sentinel",
+          "label": "Confront the Hollow Sentinel",
+          "target": "sentinel-combat"
+        },
+        {
+          "id": "reckless-leap",
+          "label": "Attempt a reckless leap over the crumbling parapet",
+          "target": "fallen-hero"
+        }
+      ]
+    },
+    "sentinel-combat": {
+      "id": "sentinel-combat",
+      "title": "Clash at the Tower Gate",
+      "paragraphs": [
+        "The Hollow Sentinel lunges forward with mechanical precision!"
+      ],
+      "combat": {
+        "enemy": {
+          "id": "hollow-sentinel",
+          "name": "Hollow Sentinel",
+          "description": "A weathered stone-and-iron guardian.",
+          "combatSkill": 12,
+          "endurance": 14,
+          "maxEndurance": 14
+        },
+        "victoryTarget": "beacon-lit",
+        "defeatTarget": "fallen-hero",
+        "canFlee": true,
+        "fleeAfterRounds": 1,
+        "fleeTarget": "causeway-fork"
+      },
+      "choices": []
+    },
+    "beacon-lit": {
+      "id": "beacon-lit",
+      "title": "The Beacon Kindled",
+      "paragraphs": [
+        "With the guardian shattered, you climb the spiral stair and touch flame to the brazier. Amber light breaks across the mist."
+      ],
+      "ending": "victory",
+      "choices": []
+    },
+    "fallen-hero": {
+      "id": "fallen-hero",
+      "title": "Fallen on the Causeway",
+      "paragraphs": [
+        "Darkness closes over the sunken stones. Your journey ends among the silent ruins."
+      ],
+      "ending": "death",
+      "choices": []
+    }
+  }
+}

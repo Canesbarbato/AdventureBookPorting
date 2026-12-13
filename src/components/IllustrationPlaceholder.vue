@@ -1,0 +1,103 @@
+<script setup lang="ts">
+import { ref } from 'vue';
+import type { IllustrationMetadata } from '@/types/game';
+
+defineProps<{
+  illustrations?: IllustrationMetadata[];
+}>();
+
+const isDevelopment = import.meta.env.DEV;
+const unavailableAssets = ref<string[]>([]);
+
+function illustrationSource(asset: string): string {
+  return `/__dev-illustrations/${encodeURIComponent(asset)}`;
+}
+
+function markUnavailable(asset: string): void {
+  unavailableAssets.value = [...unavailableAssets.value, asset];
+}
+</script>
+
+<template>
+  <div v-if="illustrations && illustrations.length" class="illustrations-stack">
+    <figure
+      v-for="ill in illustrations"
+      :key="ill.asset"
+      class="illustration-slot"
+      :class="`cat-${ill.category}`"
+      :aria-label="ill.name"
+    >
+      <div class="illustration-frame">
+        <img
+          v-if="isDevelopment && !unavailableAssets.includes(ill.asset)"
+          class="illustration-image"
+          :src="illustrationSource(ill.asset)"
+          :alt="ill.alt || ill.name"
+          loading="lazy"
+          decoding="async"
+          @error="markUnavailable(ill.asset)"
+        />
+        <div
+          v-else
+          class="illustration-glyph"
+          aria-hidden="true"
+        >
+          ✦
+        </div>
+        <figcaption class="illustration-caption">
+          <strong>{{ ill.name }}</strong>
+          <span class="small-text"> · {{ ill.category }}</span>
+        </figcaption>
+      </div>
+    </figure>
+  </div>
+</template>
+
+<style scoped>
+.illustrations-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.illustration-slot {
+  margin: 0;
+  border-radius: var(--radius-md);
+  border: 1px dashed var(--border-subtle);
+  background: linear-gradient(145deg, rgba(22, 25, 34, 0.9), rgba(15, 18, 25, 0.95));
+  overflow: hidden;
+}
+
+.illustration-slot.cat-primary {
+  border-color: var(--border-accent);
+}
+
+.illustration-frame {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 1.15rem;
+  min-height: 108px;
+  text-align: center;
+}
+
+.illustration-glyph {
+  color: var(--border-accent);
+  font-size: 1.35rem;
+}
+
+.illustration-image {
+  display: block;
+  width: 100%;
+  max-height: 28rem;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+}
+
+.illustration-caption {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+</style>

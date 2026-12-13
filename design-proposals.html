@@ -1,0 +1,107 @@
+<div class="viz-carousel lonewolf-proposals" aria-label="Lone Wolf interface proposals">
+  <style>
+    .lonewolf-proposals {
+      --lw-bg: light-dark(#f2efe9, #0b0d12);
+      --lw-surface: light-dark(#fffdf9, #151821);
+      --lw-surface-2: light-dark(#f4f0e8, #1d2230);
+      --lw-text: light-dark(#24231f, #eee8dc);
+      --lw-muted: light-dark(#746e63, #9b9385);
+      --lw-line: light-dark(#d5cdbf, #303746);
+      --lw-gold: #d7aa4b;
+      --lw-red: #b95d57;
+      color: var(--lw-text);
+      font-family: Georgia, 'Times New Roman', serif;
+      background: var(--lw-bg);
+      padding: 18px;
+    }
+    .lonewolf-proposals section {
+      min-height: 720px;
+      max-width: 930px;
+      margin: 0 auto;
+      background: var(--lw-bg);
+    }
+    .lw-shell { max-width: 850px; margin: 0 auto; }
+    .lw-topbar { height: 48px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--lw-line); color:var(--lw-text); }
+    .lw-brand { font-size: 19px; font-weight: 600; letter-spacing:.02em; }
+    .lw-brand span { display:inline-grid; place-items:center; width:27px; height:27px; margin-right:8px; border:1px solid var(--lw-gold); border-radius:8px; color:var(--lw-gold); font-size:14px; }
+    .lw-menu { border:1px solid var(--lw-line); border-radius:9px; padding:8px 13px; font:500 12px system-ui, sans-serif; color:var(--lw-text); }
+    .lw-card { background:var(--lw-surface); border:1px solid var(--lw-line); border-radius:15px; padding:22px; box-shadow:0 12px 30px rgba(0,0,0,.12); }
+    .lw-card + .lw-card { margin-top:18px; }
+    .lw-heading { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--lw-line); padding-bottom:12px; margin-bottom:18px; }
+    .lw-heading h2 { margin:0; font-size:16px; letter-spacing:.08em; text-transform:uppercase; color:var(--lw-gold); }
+    .lw-title { font-size:32px; margin:0 0 5px; }
+    .lw-sub { color:var(--lw-muted); font:13px system-ui, sans-serif; }
+    .lw-label { display:block; margin-bottom:7px; color:var(--lw-muted); font:600 12px system-ui, sans-serif; }
+    .lw-input, .lw-select { width:100%; box-sizing:border-box; background:var(--lw-bg); border:1px solid var(--lw-line); color:var(--lw-text); border-radius:9px; padding:12px; font:16px Georgia, serif; }
+    .lw-grid2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:13px; }
+    .lw-stat { background:var(--lw-surface-2); border:1px solid var(--lw-line); border-radius:10px; padding:15px; }
+    .lw-stat strong { display:block; color:var(--lw-gold); font-size:27px; margin-top:8px; }
+    .lw-stat small { color:var(--lw-muted); font:12px system-ui, sans-serif; }
+    .lw-pills { display:flex; gap:8px; flex-wrap:wrap; }
+    .lw-pill { border:1px solid var(--lw-line); color:var(--lw-muted); border-radius:999px; padding:7px 10px; font:12px system-ui, sans-serif; }
+    .lw-pill.active { border-color:var(--lw-gold); color:var(--lw-gold); background:rgba(215,170,75,.09); }
+    .lw-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    .lw-discipline { border:1px solid var(--lw-line); border-radius:10px; padding:14px; min-height:58px; background:var(--lw-surface-2); }
+    .lw-discipline.active { border-color:var(--lw-gold); box-shadow:inset 0 0 0 1px var(--lw-gold); }
+    .lw-discipline b { display:block; font-size:15px; }
+    .lw-discipline span { display:block; margin-top:5px; color:var(--lw-muted); font:12px system-ui, sans-serif; }
+    .lw-actions { display:flex; gap:10px; margin-top:18px; }
+    .lw-button { flex:1; border:1px solid var(--lw-gold); border-radius:9px; padding:12px 15px; background:var(--lw-gold); color:#17130c; font:600 14px system-ui, sans-serif; text-align:center; }
+    .lw-button.ghost { background:transparent; color:var(--lw-text); border-color:var(--lw-line); }
+    .lw-rail { display:grid; grid-template-columns:180px 1fr; gap:18px; }
+    .lw-sidebar { background:var(--lw-surface); border:1px solid var(--lw-line); border-radius:15px; padding:16px; }
+    .lw-sidebar .lw-brand { font-size:16px; margin-bottom:28px; display:block; }
+    .lw-navitem { padding:11px 9px; color:var(--lw-muted); font:13px system-ui, sans-serif; border-left:2px solid transparent; }
+    .lw-navitem.active { color:var(--lw-gold); border-left-color:var(--lw-gold); background:rgba(215,170,75,.08); }
+    .lw-art { min-height:145px; border:1px solid var(--lw-line); border-radius:12px; background:radial-gradient(circle at 50% 35%,rgba(215,170,75,.42),transparent 25%), linear-gradient(135deg,#171b2a,#252b28 52%,#6b4c29); position:relative; overflow:hidden; }
+    .lw-art:after { content:'illustration / scene plate'; position:absolute; bottom:10px; left:12px; color:#f5e7c7; font:11px system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
+    .lw-art.tall { min-height:300px; }
+    .lw-compact { padding:16px; }
+    .lw-compact .lw-title { font-size:25px; }
+    .lw-compact .lw-card { border-radius:11px; padding:16px; }
+    .lw-slotgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .lw-slot { aspect-ratio:1; display:grid; place-items:center; border:1px solid var(--lw-line); border-radius:9px; background:var(--lw-surface-2); color:var(--lw-muted); font:11px system-ui,sans-serif; text-align:center; padding:5px; }
+    .lw-slot.filled { color:var(--lw-text); border-color:var(--lw-gold); }
+    .lw-story { display:grid; grid-template-columns:1.15fr .85fr; gap:16px; align-items:start; }
+    .lw-storytext { font-size:18px; line-height:1.6; }
+    .lw-choices { display:grid; gap:9px; margin-top:18px; }
+    .lw-choice { border:1px solid var(--lw-line); border-radius:9px; padding:13px; background:var(--lw-surface-2); font:14px system-ui,sans-serif; color:var(--lw-text); }
+    .lw-choice:first-child { border-color:var(--lw-gold); }
+    .lw-mode { border-left:3px solid var(--lw-red); padding-left:12px; }
+    @media (max-width: 650px) {
+      .lonewolf-proposals { padding:8px; }
+      .lonewolf-proposals section { min-height:850px; }
+      .lw-card { padding:16px; }
+      .lw-title { font-size:27px; }
+      .lw-grid2, .lw-disciplines, .lw-story, .lw-rail { grid-template-columns:1fr; }
+      .lw-sidebar { display:none; }
+      .lw-sidebar + .lw-card { margin-top:0; }
+      .lw-topbar { height:44px; }
+    }
+  </style>
+
+  <section data-variant="Chronicle" aria-label="Chronicle character creation">
+    <div class="lw-shell">
+      <div class="lw-topbar"><div class="lw-brand"><span>ᛉ</span>Chronicle Engine</div><div class="lw-menu">Menu</div></div>
+      <div class="lw-card" style="margin-top:24px"><div class="lw-heading"><div><h1 class="lw-title">Create Character</h1><div class="lw-sub">Flight from the Dark</div></div><div class="lw-menu">Cancel</div></div><label class="lw-label">Character name</label><input class="lw-input" value="Alden" /></div>
+      <div class="lw-card"><div class="lw-heading"><h2>Starting statistics</h2><div class="lw-pills"><span class="lw-pill active">Randomized</span><span class="lw-pill">Manual</span></div></div><div class="lw-sub">Roll on the 0–9 Random Number Table to determine your starting Combat Skill and Endurance.</div><div class="lw-actions"><div class="lw-button ghost">Roll starting stats</div></div><div class="lw-grid2" style="margin-top:14px"><div class="lw-stat"><span class="lw-label">Base Combat Skill</span><strong>14</strong><small>Effective skill: 16</small></div><div class="lw-stat"><span class="lw-label">Base Endurance</span><strong>24</strong><small>Effective maximum: 26</small></div></div></div>
+      <div class="lw-card"><div class="lw-heading"><h2>Disciplines</h2><span class="lw-pill active">2 / 5 selected</span></div><div class="lw-disciplines"><div class="lw-discipline active"><b>Healing</b><span>Recover after safe sections.</span></div><div class="lw-discipline active"><b>Weaponskill</b><span>Choose a weapon for +2 skill.</span></div><div class="lw-discipline"><b>Sixth Sense</b><span>Detect hidden danger.</span></div><div class="lw-discipline"><b>Tracking</b><span>Read routes and trails.</span></div></div></div>
+      <div class="lw-card"><div class="lw-heading"><h2>Game mode</h2></div><div class="lw-grid2"><div class="lw-discipline active"><b>Standard Mode</b><span>Reload earlier saves after death.</span></div><div class="lw-discipline"><b>Hard Mode</b><span>Permanent death for this character.</span></div></div><div class="lw-actions"><div class="lw-button">Begin adventure</div></div></div>
+    </div>
+  </section>
+
+  <section data-variant="Codex" aria-label="Codex character creation" hidden>
+    <div class="lw-shell lw-rail">
+      <aside class="lw-sidebar"><div class="lw-brand">Chronicle</div><div class="lw-navitem active">Character</div><div class="lw-navitem">Action Chart</div><div class="lw-navitem">Backpack</div><div class="lw-navitem">Rules</div><div class="lw-navitem">Save Slots</div></aside>
+      <main><div class="lw-topbar"><div class="lw-brand">Flight from the Dark</div><div class="lw-menu">Menu</div></div><div class="lw-card" style="margin-top:18px"><div class="lw-heading"><div><h1 class="lw-title">The Action Chart</h1><div class="lw-sub">Build the survivor who leaves the monastery.</div></div><span class="lw-pill active">Step 1 of 4</span></div><div class="lw-story"><div><label class="lw-label">Name</label><input class="lw-input" value="Alden" /><div class="lw-grid2" style="margin-top:14px"><div class="lw-stat"><span class="lw-label">Combat Skill</span><strong>14</strong><small>10 + random roll</small></div><div class="lw-stat"><span class="lw-label">Endurance</span><strong>24</strong><small>20 + random roll</small></div></div><div class="lw-actions"><div class="lw-button ghost">Reroll</div><div class="lw-button">Continue</div></div></div><div class="lw-art"></div></div></div><div class="lw-card"><div class="lw-heading"><h2>Choose five disciplines</h2><span class="lw-pill">0 / 5</span></div><div class="lw-disciplines"><div class="lw-discipline"><b>Healing</b><span>Restore Endurance after safe sections.</span></div><div class="lw-discipline"><b>Sixth Sense</b><span>Reveal danger and hidden purpose.</span></div><div class="lw-discipline"><b>Weaponskill</b><span>Master one weapon.</span></div><div class="lw-discipline"><b>Tracking</b><span>Read paths and footprints.</span></div></div></div></main>
+    </div>
+  </section>
+
+  <section data-variant="Field Journal" aria-label="Field journal character creation" hidden>
+    <div class="lw-shell lw-compact"><div class="lw-topbar"><div class="lw-brand"><span>✦</span>Field Journal</div><div class="lw-menu">☰</div></div><div class="lw-card" style="margin-top:18px"><div class="lw-art tall"></div><div style="padding-top:16px"><div class="lw-sub">THE KAI INITIATE'S RECORD</div><h1 class="lw-title">Create your legend</h1><div class="lw-sub">Flight from the Dark · Book I</div></div></div><div class="lw-card"><div class="lw-heading"><h2>Identity</h2><span class="lw-pill active">Saved locally</span></div><label class="lw-label">Name</label><input class="lw-input" value="Alden" /></div><div class="lw-card"><div class="lw-heading"><h2>Starting roll</h2><span class="lw-pill active">Randomized</span></div><div class="lw-grid2"><div class="lw-stat"><span class="lw-label">Combat Skill</span><strong>14</strong><small>Effective 16</small></div><div class="lw-stat"><span class="lw-label">Endurance</span><strong>24</strong><small>Maximum 26</small></div></div><div class="lw-actions"><div class="lw-button ghost">Reroll</div><div class="lw-button">Accept roll</div></div></div><div class="lw-card"><div class="lw-heading"><h2>Choose disciplines</h2><span class="lw-pill">0 / 5</span></div><div class="lw-disciplines"><div class="lw-discipline"><b>Healing</b><span>Restore what combat takes.</span></div><div class="lw-discipline"><b>Mindshield</b><span>Resist Mindblast.</span></div><div class="lw-discipline"><b>Camouflage</b><span>Move unseen.</span></div><div class="lw-discipline"><b>Hunting</b><span>Survive the wild.</span></div></div></div></div>
+  </section>
+
+  <section data-variant="Action Chart" aria-label="Action Chart character creation" hidden>
+    <div class="lw-shell lw-compact"><div class="lw-topbar"><div class="lw-brand"><span>ᛉ</span>Chronicle Engine</div><div class="lw-menu">Menu</div></div><div class="lw-card" style="margin-top:18px"><div class="lw-heading"><div><h1 class="lw-title">Action Chart</h1><div class="lw-sub">A tactile setup screen built around the original record sheet.</div></div><span class="lw-pill active">Book 1</span></div><div class="lw-grid2"><div><label class="lw-label">Character name</label><input class="lw-input" value="Alden" /></div><div><label class="lw-label">Game mode</label><select class="lw-select"><option>Standard Mode</option><option>Hard Mode</option></select></div></div></div><div class="lw-card"><div class="lw-heading"><h2>Core attributes</h2><div class="lw-pills"><span class="lw-pill active">Randomized</span><span class="lw-pill">Manual</span></div></div><div class="lw-grid2"><div class="lw-stat"><span class="lw-label">Combat Skill</span><strong>14</strong><small>10 + random table</small></div><div class="lw-stat"><span class="lw-label">Endurance</span><strong>24 / 26</strong><small>Current / maximum</small></div></div></div><div class="lw-card"><div class="lw-heading"><h2>Equipment layout</h2><span class="lw-pill active">5 slots filled</span></div><div class="lw-grid2"><div><span class="lw-label">Carrying locations</span><div class="lw-slotgrid"><div class="lw-slot filled">Axe<br>Hand</div><div class="lw-slot">Head</div><div class="lw-slot">Body</div><div class="lw-slot filled">1 Meal<br>Backpack</div><div class="lw-slot filled">Map<br>Special</div><div class="lw-slot filled">5 Gold<br>Pouch</div></div></div><div><span class="lw-label">Disciplines · 2 / 5</span><div class="lw-disciplines"><div class="lw-discipline active"><b>Healing</b><span>+1 Endurance after safe sections.</span></div><div class="lw-discipline active"><b>Tracking</b><span>Read routes and trails.</span></div></div></div></div><div class="lw-actions"><div class="lw-button">Begin adventure</div></div></div></div>
+  </section>
+</div>

@@ -1,0 +1,393 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import SaveLoadModal from '@/components/SaveLoadModal.vue';
+import { BOOK1_DISCIPLINES } from '@/data/book1Rules';
+import { useGameStore } from '@/stores/gameStore';
+
+const store = useGameStore();
+const router = useRouter();
+
+const showLoadModal = ref(false);
+const importNotice = ref<string | null>(null);
+const importError = ref<string | null>(null);
+
+const selectedCompletedSaveId = ref<string>('');
+const selectedBonusDiscipline = ref<string>('');
+
+const selectedCompletedSave = computed(
+  () =>
+    store.completedSaves.find((s) => s.slotId === selectedCompletedSaveId.value) ??
+    store.completedSaves[0] ??
+    null,
+);
+
+const availableBonusDisciplines = computed(() => {
+  if (!selectedCompletedSave.value) return [];
+  const learned = new Set(selectedCompletedSave.value.character.disciplines);
+  return BOOK1_DISCIPLINES.filter((d) => !learned.has(d.id));
+});
+
+function startNew() {
+  if (!store.selectedAdventure) return;
+  router.push({ name: 'create-character' });
+}
+
+function continueMostRecent() {
+  const latest = store.mostRecentRestorableSave;
+  if (!latest) return;
+  if (store.loadSave(latest.slotId)) {
+    router.push({ name: 'adventure' });
+  }
+}
+
+function handleLoadSave(slotId: string) {
+  if (store.loadSave(slotId)) {
+    showLoadModal.value = false;
+    router.push({ name: 'adventure' });
+  }
+}
+
+function advanceCompletedHero() {
+  if (!selectedCompletedSave.value || !store.selectedAdventure) return;
+  const bonusId =
+    selectedCompletedSave.value.character.progression.additionalDisciplinesAvailable > 0
+      ? selectedBonusDiscipline.value || availableBonusDisciplines.value[0]?.id
+      : undefined;
+
+  store.continueWithCompletedCharacter(
+    selectedCompletedSave.value.slotId,
+    store.selectedAdventure.id,
+    bonusId,
+  );
+  router.push({ name: 'adventure' });
+}
+
+async function handleAdventureFileUpload(event: Event) {
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+  if (!file) return;
+
+  importError.value = null;
+  importNotice.value = null;
+
+  try {
+    const text = await file.text();
+    const res = store.importAdventureJsonText(text);
+    importNotice.value = `Loaded "${res.adventure.title}" (${Object.keys(res.adventure.nodes).length} sections)${res.warnings.length ? ` with ${res.warnings.length} validation note(s)` : ''}.`;
+  } catch (err) {
+    importError.value = err instanceof Error ? err.message : 'Failed to load adventure JSON.';
+  } finally {
+    input.value = '';
+  }
+}
+</script>
+
+<template>
+  <main class="page-container stack-lg">
+    <section class="panel hero-panel">
+      <div class="stack-sm">
+        <span class="badge badge-gold" style="align-self: flex-start">
+          Interactive Solo Gamebook Engine
+        </span>
+        <h1 class="hero-title">Chronicle Engine</h1>
+        <p class="muted-text" style="max-width: 62ch; margin-bottom: 0">
+          Mobile-first branching narrative engine with Book 1 Kai Disciplines, carrying-location
+          Action Chart inventory, Combat Results Table, persistent browser saves, and Standard or
+          Hard permadeath modes.
+        </p>
+        <p class="small-text legal-notice">
+          Independent educational project. Sourcebook text and illustrations are not included in
+          the public build. Use the local JSON importer for content you are licensed to use.
+        </p>
+      </div>
+
+      <div class="hero-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="!store.selectedAdventure"
+          @click="startNew"
+        >
+          New Adventure
+        </button>
+
+        <button type="button" class="btn" @click="router.push({ name: 'story-creator' })">
+          Story Creator
+        </button>
+
+        <button
+          type="button"
+          class="btn"
+          :disabled="!store.mostRecentRestorableSave"
+          @click="continueMostRecent"
+        >
+          Continue Game
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-ghost"
+          @click="showLoadModal = true"
+        >
+          Saved Games ({{ store.saves.length }})
+        </button>
+      </div>
+
+      <p v-if="store.errorMessage" class="error-banner" role="alert">
+        {{ store.errorMessage }}
+      </p>
+    </section>
+
+    <section
+      v-if="store.completedSaves.length > 0 && store.selectedAdventure"
+      class="panel stack-md"
+      aria-label="Carry completed character to next adventure"
+    >
+      <div class="panel-header">
+        <h2 class="panel-title">Carry Completed Hero Forward</h2>
+        <span class="badge badge-success">Progression Ready</span>
+      </div>
+      <div class="progression-grid">
+        <div>
+          <label class="field-label" for="completed-hero-select">Completed Character</label>
+          <select
+            id="completed-hero-select"
+            :value="selectedCompletedSave?.slotId"
+            class="select-input"
+            @change="selectedCompletedSaveId = ($event.target as HTMLSelectElement).value"
+          >
+            <option
+              v-for="save in store.completedSaves"
+              :key="save.slotId"
+              :value="save.slotId"
+            >
+              {{ save.character.name }} ({{ save.character.rank }}) — {{ save.character.progression.completedAdventures.length }} completed
+            </option>
+          </select>
+        </div>
+
+        <div
+          v-if="
+            selectedCompletedSave &&
+            selectedCompletedSave.character.progression.additionalDisciplinesAvailable > 0
+          "
+        >
+          <label class="field-label" for="bonus-disc-select">
+            Select Bonus Kai Discipline (+1 Unlocked)
+          </label>
+          <select
+            id="bonus-disc-select"
+            v-model="selectedBonusDiscipline"
+            class="select-input"
+          >
+            <option
+              v-for="disc in availableBonusDisciplines"
+              :key="disc.id"
+              :value="disc.id"
+            >
+              {{ disc.name }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <button type="button" class="btn btn-primary" @click="advanceCompletedHero">
+          Embark on "{{ store.selectedAdventure.title }}" with {{ selectedCompletedSave?.character.name }}
+        </button>
+      </div>
+    </section>
+
+    <section class="panel stack-md" aria-label="Adventure selection">
+      <div class="panel-header">
+        <h2 class="panel-title">Select Adventure</h2>
+        <label class="btn btn-sm" tabindex="0">
+          Import JSON
+          <input
+            type="file"
+            accept=".json,application/json"
+            class="sr-only"
+            @change="handleAdventureFileUpload"
+          />
+        </label>
+      </div>
+
+      <p v-if="importNotice" class="success-banner">{{ importNotice }}</p>
+      <p v-if="importError" class="error-banner" role="alert">{{ importError }}</p>
+
+      <div v-if="store.adventureSummaries.length > 0" class="adventure-grid">
+        <button
+          v-for="adv in store.adventureSummaries"
+          :key="adv.id"
+          type="button"
+          class="adventure-card"
+          :class="{ selected: adv.id === store.selectedAdventureId }"
+          @click="store.selectAdventure(adv.id)"
+        >
+          <div class="row-wrap" style="justify-content: space-between; width: 100%">
+            <strong class="adv-title">{{ adv.title }}</strong>
+            <span class="badge">{{ adv.nodeCount }} sections</span>
+          </div>
+          <span v-if="adv.subtitle" class="small-text">{{ adv.subtitle }}</span>
+          <p class="muted-text" style="margin: 0.35rem 0 0; text-align: left">
+            {{ adv.summary }}
+          </p>
+        </button>
+      </div>
+
+      <div v-else class="empty-adventures">
+        <p class="muted-text">
+          No adventure JSON files are currently loaded.
+        </p>
+        <p class="small-text" style="margin-bottom: 0">
+          Locally normalized adventures load automatically during development, or use
+          <strong>Import JSON</strong> above to load a licensed adventure file in the browser.
+        </p>
+      </div>
+    </section>
+
+    <SaveLoadModal
+      v-if="showLoadModal"
+      mode="load"
+      :saves="store.saves"
+      :can-restore="store.canRestoreSave"
+      @close="showLoadModal = false"
+      @load-save="handleLoadSave"
+      @delete-save="store.deleteSave"
+    />
+  </main>
+</template>
+
+<style scoped>
+.hero-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  background: radial-gradient(circle at top right, rgba(212, 168, 79, 0.12), transparent 55%),
+    var(--bg-surface);
+}
+
+.hero-title {
+  font-family: var(--font-story);
+  font-size: clamp(1.85rem, 4vw, 2.5rem);
+  margin: 0;
+}
+
+.legal-notice {
+  max-width: 70ch;
+  color: var(--text-muted);
+  border-left: 2px solid var(--border-accent);
+  padding-left: 0.75rem;
+}
+
+.hero-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+@media (min-width: 600px) {
+  .hero-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}
+
+.progression-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+  .progression-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adventure-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.75rem;
+}
+
+@media (min-width: 680px) {
+  .adventure-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.adventure-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  padding: 1rem;
+  border-radius: 4px;
+  border: 3px double #6f4b2d;
+  background:
+    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.025) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #d1b58a, #a9865b);
+  color: #332419;
+  box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
+  cursor: pointer;
+  text-align: left;
+  transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.adventure-card:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.adventure-card.selected {
+  border-color: #e0b75f;
+  box-shadow: 0 0 0 1px rgba(230, 184, 96, 0.38), 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.adventure-card .adv-title {
+  color: #332419;
+}
+
+.adventure-card .small-text,
+.adventure-card .muted-text {
+  color: #604932;
+}
+
+.adventure-card .badge {
+  border-color: rgba(77, 49, 27, 0.55);
+  background: rgba(249, 234, 205, 0.38);
+  color: #49331e;
+}
+
+.adv-title {
+  font-family: var(--font-story);
+  font-size: 1.1rem;
+}
+
+.empty-adventures {
+  padding: 1rem;
+  border-radius: 4px;
+  border: 1px dashed #80633c;
+  background: var(--bg-canvas);
+}
+
+.error-banner {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-crimson);
+  background: var(--accent-crimson-bg);
+  color: #f6c7c7;
+}
+
+.success-banner {
+  margin: 0;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-emerald);
+  background: var(--accent-emerald-bg);
+  color: #b2ebd0;
+}
+</style>

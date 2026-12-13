@@ -1,0 +1,110 @@
+import type { Adventure, AdventureSummary } from '@/types/game';
+
+export interface AdventureValidationResult {
+  valid: boolean;
+  errors: string[];
+  warnings: string[];
+}
+
+export function validateAdventure(candidate: unknown): AdventureValidationResult {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+
+  if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+    return { valid: false, errors: ['Adventure JSON must be an object.'], warnings };
+  }
+
+  const adv = candidate as Partial<Adventure>;
+
+  if (!adv.id || typeof adv.id !== 'string') {
+    errors.push('Missing required string field "id".');
+  }
+  if (!adv.title || typeof adv.title !== 'string') {
+    errors.push('Missing required string field "title".');
+  }
+  if (!adv.startingNode || typeof adv.startingNode !== 'string') {
+    errors.push('Missing required string field "startingNode".');
+  }
+  if (!adv.nodes || typeof adv.nodes !== 'object' || Array.isArray(adv.nodes)) {
+    errors.push('Missing required "nodes" map.');
+    return { valid: false, errors, warnings };
+  }
+
+  if (adv.startingNode && !adv.nodes[adv.startingNode]) {
+    errors.push(`startingNode "${adv.startingNode}" does not exist in nodes.`);
+  }
+
+  for (const [nodeId, node] of Object.entries(adv.nodes)) {
+    if (!node || typeof node !== 'object') {
+      errors.push(`Node "${nodeId}" is invalid.`);
+      continue;
+    }
+    if (!Array.isArray(node.text)) {
+      errors.push(`Node "${nodeId}" is missing a text array.`);
+    }
+    if (!Array.isArray(node.choices)) {
+      errors.push(`Node "${nodeId}" is missing a choices array.`);
+    } else {
+      for (const choice of node.choices) {
+        if (!choice.target || !adv.nodes[choice.target]) {
+          warnings.push(
+            `Node "${nodeId}" choice "${choice.label}" points to missing target "${choice.target}".`,
+          );
+        }
+      }
+    }
+    if (node.combat) {
+      if (!adv.nodes[node.combat.victoryTarget]) {
+        warnings.push(
+          `Node "${nodeId}" combat victoryTarget "${node.combat.victoryTarget}" is missing.`,
+        );
+      }
+      if (node.combat.defeatTarget && !adv.nodes[node.combat.defeatTarget]) {
+        warnings.push(
+          `Node "${nodeId}" combat defeatTarget "${node.combat.defeatTarget}" is missing.`,
+        );
+      }
+    }
+  }
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    warnings,
+  };
+}
+
+export function parseAdventureJson(jsonText: string): {
+  adventure: Adventure;
+  warnings: string[];
+} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(jsonText);
+  } catch (err) {
+    throw new Error(
+      `Invalid JSON syntax: ${err instanceof Error ? err.message : String(err)}`,
+    );
+  }
+
+  const validation = validateAdventure(parsed);
+  if (!validation.valid) {
+    throw new Error(`Invalid adventure format: ${validation.errors.join(' ')}`);
+  }
+
+  return {
+    adventure: parsed as Adventure,
+    warnings: validation.warnings,
+  };
+}
+
+export function summarizeAdventure(adventure: Adventure): AdventureSummary {
+  return {
+    id: adventure.id,
+    title: adventure.title,
+    subtitle: adventure.subtitle,
+    summary: adventure.summary,
+    nodeCount: Object.keys(adventure.nodes).length,
+    estimatedMinutes: adventure.estimatedMinutes,
+  };
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lone Wolf — Reduced Asset Preview</title>
+  <style>
+    :root { color-scheme: dark; font-family: Georgia, serif; background:#101318; color:#eadfc9; }
+    body { margin:0; padding:28px; } header,section { max-width:1200px; margin:0 auto 30px; }
+    header { border-bottom:1px solid #5b4b34; padding-bottom:18px; } h1,h2 { color:#d6ad61; } h1 { margin:0 0 8px; } h2 { font-size:18px; border-bottom:1px solid #4d4130; padding-bottom:8px; }
+    p { margin:0; color:#a99b84; font-family:system-ui,sans-serif; } .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:16px; }
+    figure { margin:0; padding:10px; background:#191d24; border:1px solid #3d4149; border-radius:8px; } img { display:block; width:100%; height:190px; object-fit:contain; background:#0a0c0f; border-radius:4px; } figcaption { margin-top:9px; color:#d9c9ad; font:12px/1.35 system-ui,sans-serif; overflow-wrap:anywhere; }
+    @media(max-width:600px){ body{padding:16px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}figure{padding:7px}img{height:145px} }
+  </style>
+</head>
+<body>
+  <header><h1>Lone Wolf — asset kit ridotto</h1><p>Le forme ripetute sono state consolidate. Testi, stati e icone variabili vengono gestiti da Vue.</p></header>
+  <section><h2>Layout completi</h2><div class="grid">
+    <figure><img src="../layouts/character-creation/identity/layout.png" loading="lazy"><figcaption>Character creation — Identity</figcaption></figure>
+    <figure><img src="../layouts/character-creation/disciplines/layout.png" loading="lazy"><figcaption>Character creation — Disciplines</figcaption></figure>
+    <figure><img src="../layouts/character-creation/equipment/layout.png" loading="lazy"><figcaption>Character creation — Equipment</figcaption></figure>
+    <figure><img src="../layouts/character-creation/mode/layout.png" loading="lazy"><figcaption>Character creation — Mode</figcaption></figure>
+    <figure><img src="../layouts/play/adventure/layout.png" loading="lazy"><figcaption>Play — Adventure</figcaption></figure>
+    <figure><img src="../layouts/play/combat/layout.png" loading="lazy"><figcaption>Play — Combat</figcaption></figure>
+    <figure><img src="../layouts/play/action-chart/layout.png" loading="lazy"><figcaption>Play — Action Chart</figcaption></figure>
+    <figure><img src="../layouts/play/random-number/layout.png" loading="lazy"><figcaption>Play — Random Number</figcaption></figure>
+  </div></section>
+  <section><h2>Shared components</h2><div class="grid">
+    <figure><img src="templates/shared/header-ribbon.png" loading="lazy"><figcaption>header-ribbon — testo dinamico</figcaption></figure>
+    <figure><img src="templates/shared/stepper.png" loading="lazy"><figcaption>stepper — stato dinamico</figcaption></figure>
+    <figure><img src="templates/shared/content-panel.png" loading="lazy"><figcaption>content-panel — testo/illustrazione dinamici</figcaption></figure>
+    <figure><img src="templates/shared/stat-plaque.png" loading="lazy"><figcaption>stat-plaque — icona e valore dinamici</figcaption></figure>
+    <figure><img src="templates/shared/action-ribbon.png" loading="lazy"><figcaption>action-ribbon — testo e stato dinamici</figcaption></figure>
+    <figure><img src="templates/shared/selection-tile.png" loading="lazy"><figcaption>selection-tile — icona, testo e selected dinamici</figcaption></figure>
+    <figure><img src="templates/shared/item-slot.png" loading="lazy"><figcaption>item-slot — icona e contenuto dinamici</figcaption></figure>
+    <figure><img src="templates/shared/mode-panel.png" loading="lazy"><figcaption>mode-panel — icona, colore e testo dinamici</figcaption></figure>
+    <figure><img src="templates/shared/ornament-divider.png" loading="lazy"><figcaption>ornament-divider — decorazione riutilizzabile</figcaption></figure>
+  </div></section>
+  <section><h2>Play components</h2><div class="grid">
+    <figure><img src="templates/play/character-plate.png" loading="lazy"><figcaption>character-plate — ritratto/placeholder dinamico</figcaption></figure>
+    <figure><img src="templates/play/combatant-plate.png" loading="lazy"><figcaption>combatant-plate — eroe/nemico dinamici</figcaption></figure>
+    <figure><img src="templates/play/combat-ratio-panel.png" loading="lazy"><figcaption>combat-ratio-panel — valore dinamico</figcaption></figure>
+    <figure><img src="templates/play/random-table.png" loading="lazy"><figcaption>random-table — tabella base</figcaption></figure>
+    <figure><img src="templates/play/random-token.png" loading="lazy"><figcaption>random-token — numero/roll dinamico</figcaption></figure>
+    <figure><img src="templates/play/bottom-navigation.png" loading="lazy"><figcaption>bottom-navigation — tab dinamici</figcaption></figure>
+  </div></section>
+</body>
+</html>

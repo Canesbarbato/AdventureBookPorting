@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+coverage/
+
+# Local source books and generated book JSON (kept out of version control)
+sourceBook/
+content/imported/
+*.local.json

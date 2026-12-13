@@ -1,0 +1,565 @@
+<script setup lang="ts">
+import { computed, ref } from 'vue';
+import { useRouter } from 'vue-router';
+import CharacterSummaryBar from '@/components/CharacterSummaryBar.vue';
+import CombatPanel from '@/components/CombatPanel.vue';
+import DicePanel from '@/components/DicePanel.vue';
+import IllustrationPlaceholder from '@/components/IllustrationPlaceholder.vue';
+import InteractionRenderer from '@/components/InteractionRenderer.vue';
+import InventoryPanel from '@/components/InventoryPanel.vue';
+import SaveLoadModal from '@/components/SaveLoadModal.vue';
+import { useGameStore } from '@/stores/gameStore';
+
+const store = useGameStore();
+const router = useRouter();
+
+const saveModalMode = ref<'save' | 'load' | null>(null);
+const saveNotice = ref<string | null>(null);
+
+const state = computed(() => store.state);
+const node = computed(() => store.currentNode);
+
+function openSaveModal() {
+  saveNotice.value = null;
+  saveModalMode.value = 'save';
+}
+
+function openLoadModal() {
+  saveNotice.value = null;
+  saveModalMode.value = 'load';
+}
+
+function handleSaveNew(slotName: string) {
+  const slotId = `slot-${Date.now()}`;
+  const saved = store.saveToSlot(slotId, slotName);
+  if (saved) {
+    saveNotice.value = `Saved "${saved.slotName}" at ${new Date(saved.updatedAt).toLocaleTimeString()}.`;
+  }
+  saveModalMode.value = null;
+}
+
+function handleOverwriteSave(slotId: string, slotName: string) {
+  const saved = store.saveToSlot(slotId, slotName);
+  if (saved) {
+    saveNotice.value = `Updated "${saved.slotName}" at ${new Date(saved.updatedAt).toLocaleTimeString()}.`;
+  }
+  saveModalMode.value = null;
+}
+
+function handleLoadSave(slotId: string) {
+  if (store.loadSave(slotId)) {
+    saveModalMode.value = null;
+  }
+}
+
+function returnToMenu() {
+  store.exitToMenu();
+  router.push({ name: 'home' });
+}
+</script>
+
+<template>
+  <main class="page-container stack-md">
+    <div v-if="!state || !node" class="panel stack-md">
+      <h2>No Active Adventure</h2>
+      <p class="muted-text">Start a new adventure or load a saved game from the menu.</p>
+      <div>
+        <button type="button" class="btn btn-primary" @click="returnToMenu">
+          Return to Menu
+        </button>
+      </div>
+    </div>
+
+    <template v-else>
+      <div class="adventure-topbar">
+        <div>
+          <span class="small-text">{{ state.adventure.title }}</span>
+          <h1 class="section-heading">{{ node.title }}</h1>
+        </div>
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="!store.canGoBack"
+            @click="store.goBack()"
+          >
+            Back
+          </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            :disabled="state.character.gameMode === 'hard' && state.character.status === 'dead'"
+            @click="openSaveModal"
+          >
+            Save Game
+          </button>
+          <button type="button" class="btn btn-sm btn-ghost" @click="returnToMenu">
+            Return to Menu
+          </button>
+        </div>
+      </div>
+
+      <p v-if="saveNotice" class="save-toast" role="status">{{ saveNotice }}</p>
+      <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
+
+      <CharacterSummaryBar :character="state.character" />
+
+      <div class="adventure-layout">
+        <div class="story-column stack-md">
+          <article class="panel stack-md story-page">
+            <IllustrationPlaceholder :illustrations="node.illustrations" />
+
+            <div
+              v-if="!node.illustrations?.length"
+              class="adventure-art-plate"
+              aria-hidden="true"
+            />
+
+            <div class="story-prose">
+              <p v-for="(para, index) in node.text" :key="index">
+                {{ para }}
+              </p>
+            </div>
+
+            <InteractionRenderer
+              v-if="state.activeInteraction"
+              :interaction="state.activeInteraction"
+              :options="store.evaluatedInteractionOptions"
+              :character="state.character"
+              :item-catalog="state.adventure.items"
+              :confirmation="state.lastInteractionMessage"
+              @resolve="store.resolveInteraction"
+            />
+            <p
+              v-else-if="state.lastInteractionMessage"
+              class="interaction-complete"
+              role="status"
+            >
+              {{ state.lastInteractionMessage }}
+            </p>
+
+            <!-- Interactive Random Table / Dice Check -->
+            <div
+              v-if="
+                node.diceCheck &&
+                state.character.status === 'alive' &&
+                !state.activeInteraction
+              "
+              class="dice-check-box"
+            >
+              <p style="margin-bottom: 0.65rem">
+                <strong>{{ node.diceCheck.prompt }}</strong>
+              </p>
+              <button
+                type="button"
+                class="btn btn-primary btn-block"
+                @click="store.resolveDiceCheck()"
+              >
+                {{
+                  node.diceCheck.rollType === 'die'
+                    ? 'Roll Die (1–6)'
+                    : 'Pick Random Number (0–9)'
+                }}
+              </button>
+            </div>
+
+            <!-- Combat Encounter -->
+            <CombatPanel
+              v-if="
+                state.combat &&
+                state.combat.status === 'active' &&
+                !state.activeInteraction
+              "
+              :combat="state.combat"
+              :character="state.character"
+              @fight-round="store.fightRound()"
+              @evade="store.evadeCombat()"
+            />
+
+            <!-- Branching Choices -->
+            <div
+              v-if="
+                state.character.status === 'alive' &&
+                !state.activeInteraction &&
+                !(state.combat && state.combat.status === 'active') &&
+                store.evaluatedChoices.length > 0
+              "
+              class="choices-list"
+              aria-label="Available choices"
+            >
+              <button
+                v-for="entry in store.evaluatedChoices"
+                :key="entry.choice.id"
+                type="button"
+                class="btn choice-btn"
+                :disabled="!entry.available"
+                @click="store.chooseOption(entry.choice.id)"
+              >
+                <span class="choice-label">{{ entry.choice.label }}</span>
+                <span v-if="!entry.available && entry.choice.disabledHint" class="choice-hint">
+                  {{ entry.choice.disabledHint }}
+                </span>
+              </button>
+            </div>
+
+            <!-- Adventure Completed / Victory -->
+            <div
+              v-if="state.character.status === 'completed'"
+              class="ending-box ending-victory"
+            >
+              <h3>Adventure Completed!</h3>
+              <p style="margin-bottom: 0.5rem">
+                {{ state.character.name }} completed <strong>{{ state.adventure.title }}</strong>
+                and attained the rank of <strong>{{ state.character.rank }}</strong>.
+              </p>
+              <p class="small-text" style="margin-bottom: 0.85rem">
+                Additional Kai Disciplines unlocked for the next adventure:
+                <strong>{{ state.character.progression.additionalDisciplinesAvailable }}</strong>
+              </p>
+              <div class="row-wrap">
+                <button type="button" class="btn btn-primary" @click="returnToMenu">
+                  Return to Menu (Carry Hero Forward)
+                </button>
+              </div>
+            </div>
+
+            <!-- Death State -->
+            <div v-if="state.character.status === 'dead'" class="ending-box ending-death">
+              <h3>
+                {{
+                  state.character.gameMode === 'hard'
+                    ? 'Permanent Death (Hard Mode)'
+                    : 'You Have Fallen'
+                }}
+              </h3>
+              <p v-if="state.character.gameMode === 'hard'" style="margin-bottom: 0.85rem">
+                {{ state.character.name }} has perished in Hard mode. This character is permanently
+                dead and previous saves for this character are disabled.
+              </p>
+              <p v-else style="margin-bottom: 0.85rem">
+                {{ state.character.name }}'s journey ended here. In Standard mode you may reload a
+                saved checkpoint.
+              </p>
+              <div class="row-wrap">
+                <button
+                  v-if="state.character.gameMode === 'standard'"
+                  type="button"
+                  class="btn btn-primary"
+                  @click="openLoadModal"
+                >
+                  Reload Saved Game
+                </button>
+                <button type="button" class="btn" @click="returnToMenu">
+                  Return to Menu
+                </button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <aside class="utility-column" aria-label="Adventure utilities">
+          <details class="utility-drawer">
+            <summary>
+              <span>Action Chart & Tools</span>
+              <span class="utility-drawer-hint">Inventory · dice · log</span>
+            </summary>
+
+            <div class="utility-stack stack-md">
+              <InventoryPanel
+                :character="state.character"
+                :item-catalog="state.adventure.items"
+                :disabled="state.character.status !== 'alive' || !!state.activeInteraction"
+                @equip-item="store.equipItem"
+                @unequip-item="store.unequipItem"
+                @remove-item="store.removeItem"
+                @transfer-to-special="store.transferItemToSpecial"
+                @drink-potion="store.consumePotion"
+                @eat-meal="store.consumeMeal"
+              />
+
+              <DicePanel
+                v-if="!state.activeInteraction"
+                :history="store.diceHistory"
+                :last-roll="state.lastRoll"
+                @roll-die="store.rollManualDie()"
+                @roll-table="store.rollManualTable()"
+              />
+
+              <section v-if="state.eventLog.length" class="panel chronicle-log">
+                <div class="panel-header">
+                  <h3 class="panel-title">Chronicle Log</h3>
+                </div>
+                <ul class="event-log-list">
+                  <li
+                    v-for="(entry, idx) in [...state.eventLog].reverse().slice(0, 8)"
+                    :key="idx"
+                    class="small-text"
+                  >
+                    {{ entry }}
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </details>
+        </aside>
+      </div>
+
+      <SaveLoadModal
+        v-if="saveModalMode"
+        :mode="saveModalMode"
+        :saves="store.saves"
+        :can-save-current="!(state.character.gameMode === 'hard' && state.character.status === 'dead')"
+        :can-restore="store.canRestoreSave"
+        @close="saveModalMode = null"
+        @save-new="handleSaveNew"
+        @overwrite-save="handleOverwriteSave"
+        @load-save="handleLoadSave"
+        @delete-save="store.deleteSave"
+      />
+    </template>
+  </main>
+</template>
+
+<style scoped>
+.story-page {
+  border: 3px double #6f4b2d;
+  outline: 1px solid rgba(208, 164, 92, 0.3);
+  outline-offset: -7px;
+  background:
+    repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #d6bd93, #b99a6b);
+  color: #38281b;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34), inset 0 0 0 3px rgba(83, 49, 26, 0.1);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
+    linear-gradient(180deg, #d6bd93, #b99a6b);
+}
+
+.adventure-art-plate {
+  height: clamp(5rem, 19vw, 8rem);
+  margin: -0.15rem -0.15rem 0.15rem;
+  border: 2px solid #6f4b2d;
+  border-radius: 4px;
+  background:
+    linear-gradient(rgba(25, 21, 16, 0.04), rgba(25, 21, 16, 0.04)),
+    url('../assets/prototype/shared/content-panel.png') center top / 100% auto no-repeat;
+  box-shadow: inset 0 0 0 3px rgba(83, 49, 26, 0.15);
+}
+
+.story-page .story-prose {
+  color: #38281b;
+}
+
+.story-page .choices-list {
+  border-top-color: rgba(111, 75, 45, 0.65);
+}
+
+.story-page .choice-btn {
+  border: 3px double #6f4b2d;
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.025) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #d1b58a, #a9865b);
+  color: #332419;
+  box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
+}
+
+.story-page .choice-btn:hover:not(:disabled) {
+  filter: brightness(1.08);
+  border-color: #e0b75f;
+  background:
+    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.025) 0 1px, transparent 1px 4px),
+    linear-gradient(180deg, #dec493, #ba9666);
+}
+
+.story-page .choice-btn:disabled {
+  color: #705b42;
+  opacity: 0.62;
+}
+
+.story-page .choice-hint {
+  color: #694f35;
+}
+
+.story-page .dice-check-box {
+  border-color: #76512e;
+  border-radius: 4px;
+  background: rgba(249, 234, 205, 0.34);
+  color: #38281b;
+}
+
+.story-page .ending-box {
+  color: #38281b;
+}
+
+.interaction-complete {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #5f7650;
+  background: rgba(235, 239, 211, 0.65);
+  color: #35432d;
+}
+
+.adventure-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+
+.section-heading {
+  font-family: var(--font-story);
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  margin: 0;
+}
+
+.topbar-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.adventure-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+
+.utility-column {
+  min-width: 0;
+}
+
+.utility-drawer {
+  border: 1px solid #80633c;
+  outline: 1px solid rgba(208, 164, 92, 0.2);
+  outline-offset: -5px;
+  border-radius: var(--radius-md);
+  background: linear-gradient(145deg, var(--bg-surface), #15110d);
+  box-shadow: var(--shadow-card);
+}
+
+.utility-drawer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.8rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--accent-gold);
+  font-family: var(--font-story);
+  font-weight: 700;
+}
+
+.utility-drawer > summary::-webkit-details-marker {
+  display: none;
+}
+
+.utility-drawer > summary::after {
+  content: '+';
+  font-family: var(--font-ui);
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+}
+
+.utility-drawer[open] > summary::after {
+  content: '−';
+}
+
+.utility-drawer-hint {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.utility-stack {
+  padding: 0 0.75rem 0.75rem;
+}
+
+@media (min-width: 860px) {
+  .adventure-layout {
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 1.35rem;
+  }
+}
+
+.choices-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.choice-btn {
+  width: 100%;
+  justify-content: space-between;
+  text-align: left;
+  padding: 0.85rem 1rem;
+  background: var(--bg-elevated);
+  border-color: var(--border-accent);
+}
+
+.choice-label {
+  flex: 1;
+}
+
+.choice-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-left: 0.5rem;
+}
+
+.dice-check-box {
+  padding: 0.9rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-accent);
+}
+
+.ending-box {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid;
+}
+
+.ending-victory {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-bg);
+}
+
+.ending-death {
+  border-color: var(--accent-crimson);
+  background: var(--accent-crimson-bg);
+}
+
+.save-toast {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-emerald);
+  background: var(--accent-emerald-bg);
+  color: #b2ebd0;
+}
+
+.error-banner {
+  margin: 0;
+  padding: 0.6rem 0.85rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-crimson);
+  background: var(--accent-crimson-bg);
+  color: #f6c7c7;
+}
+
+.event-log-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+</style>

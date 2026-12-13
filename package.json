@@ -1,0 +1,33 @@
+{
+  "name": "gamebook-web-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vue-tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "vue-tsc -b --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "parse:book1": "python3 tools/parse_sourcebook.py sourceBook/flightfromthedark/lw/01fftd --output sourceBook/sourceJson/flight-from-the-dark.draft.json && python3 tools/normalize_adventure.py --input sourceBook/sourceJson/flight-from-the-dark.draft.json --output sourceBook/sourceJson/flight-from-the-dark.semantic.json",
+    "parse:local": "python3 tools/parse_sourcebook.py",
+    "normalize:local": "python3 tools/normalize_adventure.py"
+  },
+  "dependencies": {
+    "pinia": "^2.3.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitejs/plugin-vue": "^5.2.1",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^16.8.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vite": "^6.0.11",
+    "vitest": "^3.0.4",
+    "vue-tsc": "^2.2.0"
+  }
+}
