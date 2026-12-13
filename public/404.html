@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chronicle Engine</title>
+    <script>
+      // GitHub Pages can route a project-site root or deep link through 404.html.
+      // Send it to the built entry point while preserving the hash route.
+      const base = '/AdventureBookPorting/';
+      const path = window.location.pathname.startsWith(base)
+        ? window.location.pathname.slice(base.length)
+        : '';
+      const hash = window.location.hash;
+      const target = path && path !== '404.html' ? path : '';
+      window.location.replace(`${base}index.html${target ? `?path=${encodeURIComponent(target)}` : ''}${hash}`);
+    </script>
+  </head>
+  <body>
+    <p>Loading Chronicle Engine…</p>
+  </body>
+</html>
