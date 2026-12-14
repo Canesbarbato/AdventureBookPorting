@@ -215,6 +215,13 @@ describe('Adventure navigation and game modes', () => {
 
     expect(result.roll.value).toBe(2);
     expect(result.state.currentNodeId).toBe('safe');
+    expect(result.state.lastResolvedCheck).toMatchObject({
+      fromNodeId: 'start',
+      outcomeLabel: 'Safe',
+      outcomeMin: 0,
+      outcomeMax: 4,
+      targetNodeId: 'safe',
+    });
   });
 
   it('starts combat and applies an explicit evasion restriction from node effects', () => {

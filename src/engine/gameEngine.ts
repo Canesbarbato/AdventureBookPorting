@@ -30,17 +30,20 @@ import type {
   Adventure,
   Character,
   Choice,
+  Condition,
   DiceRollRecord,
   Effect,
   EngineState,
   GameSave,
   InteractionOption,
+  ResolvedDiceCheck,
   StoryNode,
 } from '@/types/game';
 
 export interface EvaluatedChoice {
   choice: Choice;
   available: boolean;
+  disabledReason?: string;
 }
 
 export interface EvaluatedInteractionOption {
@@ -83,6 +86,7 @@ export class GameEngine {
       flags: {},
       combat: null,
       lastRoll: null,
+      lastResolvedCheck: null,
       history: [],
       eventLog: [
         `Began "${adventure.title}" in ${freshChar.gameMode.toUpperCase()} mode.`,
@@ -121,16 +125,56 @@ export class GameEngine {
     if (state.combat && state.combat.status === 'active') return [];
 
     const node = this.getCurrentNode(state);
-    return node.choices.map((choice) => ({
-      choice,
-      available: evaluateConditions(choice.conditions, {
-        character: state.character,
-        flags: state.flags,
-        combat: state.combat,
-        lastRoll: state.lastRoll,
-        itemCatalog: state.adventure.items,
-      }),
-    }));
+    const context = {
+      character: state.character,
+      flags: state.flags,
+      combat: state.combat,
+      lastRoll: state.lastRoll,
+      itemCatalog: state.adventure.items,
+    };
+    return node.choices.map((choice) => {
+      const available = evaluateConditions(choice.conditions, context);
+      if (available) return { choice, available };
+      const failed = choice.conditions?.find((condition) => !evaluateConditions([condition], context));
+      return {
+        choice,
+        available,
+        disabledReason: failed
+          ? this.describeConditionFailure(failed, state)
+          : choice.disabledHint ?? 'The requirements for this choice are not met.',
+      };
+    });
+  }
+
+  private describeConditionFailure(condition: Condition, state: EngineState): string {
+    switch (condition.type) {
+      case 'hasDiscipline':
+        return `Requires the Kai Discipline: ${state.adventure.disciplines?.find((item) => item.id === condition.disciplineId)?.name ?? condition.disciplineId ?? 'unknown'}.`;
+      case 'lacksDiscipline':
+        return `Unavailable because you possess ${state.adventure.disciplines?.find((item) => item.id === condition.disciplineId)?.name ?? condition.disciplineId ?? 'this Discipline'}.`;
+      case 'hasItem':
+        return `Requires: ${resolveItemDef(condition.itemId ?? '', state.adventure.items).name}.`;
+      case 'lacksItem':
+        return `Unavailable while carrying: ${resolveItemDef(condition.itemId ?? '', state.adventure.items).name}.`;
+      case 'minimumEndurance':
+        return `Requires at least ${condition.value ?? 1} Endurance.`;
+      case 'minimumGold':
+        return `Requires at least ${condition.value ?? 1} Gold Crowns.`;
+      case 'canCarry':
+        return `No room to carry ${resolveItemDef(condition.itemId ?? '', state.adventure.items).name}.`;
+      case 'flagSet':
+        return 'Requires a story condition that has not been met yet.';
+      case 'flagUnset':
+        return 'Unavailable because a story condition is already active.';
+      case 'adventureCompleted':
+        return 'Requires a completed previous adventure.';
+      case 'combatState':
+        return 'Only available in the required combat state.';
+      case 'rollRange':
+        return `Requires a roll between ${condition.min ?? 0} and ${condition.max ?? 9}.`;
+      default:
+        return 'The requirements for this choice are not met.';
+    }
   }
 
   getInteractionOptions(state: EngineState): EvaluatedInteractionOption[] {
@@ -362,15 +406,26 @@ export class GameEngine {
     let nextState: EngineState = {
       ...state,
       lastRoll: roll,
+      lastResolvedCheck: null,
       eventLog: [
         ...state.eventLog,
         `Random Roll (${node.diceCheck.prompt}): ${roll.value}.`,
       ],
     };
 
+    const resolvedCheck: ResolvedDiceCheck = {
+      prompt: node.diceCheck.prompt,
+      roll,
+      outcomeLabel: outcome?.label,
+      outcomeMin: outcome?.min,
+      outcomeMax: outcome?.max,
+      targetNodeId: outcome?.target,
+      fromNodeId: node.id,
+    };
+
     if (!outcome) {
       return {
-        state: this.recordPreviousState(nextState, state),
+        state: this.recordPreviousState({ ...nextState, lastResolvedCheck: resolvedCheck }, state),
         roll,
         matchedTarget: null,
       };
@@ -378,6 +433,7 @@ export class GameEngine {
 
     nextState = {
       ...nextState,
+      lastResolvedCheck: resolvedCheck,
       eventLog: [...nextState.eventLog, `Outcome: ${outcome.label}`],
     };
 
@@ -406,7 +462,7 @@ export class GameEngine {
     }
 
     nextState = this.healAfterNonCombatSection(nextState, node);
-    nextState = this.enterNode(nextState, outcome.target);
+    nextState = { ...this.enterNode(nextState, outcome.target), lastResolvedCheck: resolvedCheck };
     return {
       state: this.recordPreviousState(nextState, state),
       roll,
@@ -606,6 +662,7 @@ export class GameEngine {
       flags: state.flags,
       combat: state.combat,
       lastRoll: state.lastRoll,
+      lastResolvedCheck: state.lastResolvedCheck,
       history: state.history,
       activeInteraction: state.activeInteraction,
       pendingInteractions: state.pendingInteractions,
@@ -635,6 +692,7 @@ export class GameEngine {
       flags: { ...save.flags },
       combat: save.combat ? { ...save.combat } : null,
       lastRoll: save.lastRoll,
+      lastResolvedCheck: save.lastResolvedCheck ?? null,
       history: [...save.history],
       eventLog: [`Loaded save "${save.slotName}".`],
       activeInteraction:
@@ -667,6 +725,7 @@ export class GameEngine {
       activeInteraction: node.interactions?.[0] ?? null,
       pendingInteractions: node.interactions?.slice(1) ?? [],
       lastInteractionMessage: null,
+      lastResolvedCheck: null,
     };
     let evasionOverride: boolean | undefined;
 

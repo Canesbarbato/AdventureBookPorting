@@ -253,6 +253,16 @@ export interface DiceCheckOutcome {
   effects?: Effect[];
 }
 
+export interface ResolvedDiceCheck {
+  prompt: string;
+  roll: DiceRollRecord;
+  outcomeLabel?: string;
+  outcomeMin?: number;
+  outcomeMax?: number;
+  targetNodeId?: string;
+  fromNodeId: string;
+}
+
 export interface DiceCheck {
   prompt: string;
   rollType: 'die' | 'table';
@@ -333,6 +343,7 @@ export interface GameSave {
   flags: Record<string, boolean>;
   combat: CombatState | null;
   lastRoll: DiceRollRecord | null;
+  lastResolvedCheck?: ResolvedDiceCheck | null;
   history: string[];
   activeInteraction?: Interaction | null;
   pendingInteractions?: Interaction[];
@@ -348,6 +359,7 @@ export interface EngineState {
   flags: Record<string, boolean>;
   combat: CombatState | null;
   lastRoll: DiceRollRecord | null;
+  lastResolvedCheck?: ResolvedDiceCheck | null;
   history: string[];
   eventLog: string[];
   activeInteraction: Interaction | null;

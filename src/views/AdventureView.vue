@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { useRouter } from 'vue-router';
+import { useRoute, useRouter } from 'vue-router';
 import CharacterSummaryBar from '@/components/CharacterSummaryBar.vue';
 import CombatPanel from '@/components/CombatPanel.vue';
 import DicePanel from '@/components/DicePanel.vue';
@@ -12,9 +12,14 @@ import { useGameStore } from '@/stores/gameStore';
 
 const store = useGameStore();
 const router = useRouter();
+const route = useRoute();
 
 const saveModalMode = ref<'save' | 'load' | null>(null);
 const saveNotice = ref<string | null>(null);
+const debugMode = ref(
+  route.query.debug === '1' ||
+    (typeof window !== 'undefined' && window.localStorage.getItem('chronicle-debug') === '1'),
+);
 
 const state = computed(() => store.state);
 const node = computed(() => store.currentNode);
@@ -56,6 +61,13 @@ function returnToMenu() {
   store.exitToMenu();
   router.push({ name: 'home' });
 }
+
+function toggleDebugMode() {
+  debugMode.value = !debugMode.value;
+  if (typeof window !== 'undefined') {
+    window.localStorage.setItem('chronicle-debug', debugMode.value ? '1' : '0');
+  }
+}
 </script>
 
 <template>
@@ -71,6 +83,8 @@ function returnToMenu() {
     </div>
 
     <template v-else>
+      <a class="skip-link" href="#story-content">Skip to story content</a>
+
       <div class="adventure-topbar">
         <div>
           <span class="small-text">{{ state.adventure.title }}</span>
@@ -86,6 +100,15 @@ function returnToMenu() {
             Back
           </button>
           <button
+            v-if="debugMode"
+            type="button"
+            class="btn btn-sm btn-debug"
+            :disabled="!store.canGoBack"
+            @click="store.goBack()"
+          >
+            Previous choice
+          </button>
+          <button
             type="button"
             class="btn btn-sm"
             :disabled="state.character.gameMode === 'hard' && state.character.status === 'dead'"
@@ -99,6 +122,20 @@ function returnToMenu() {
         </div>
       </div>
 
+      <section v-if="debugMode" class="debug-toolbar" aria-label="Debug tools">
+        <div>
+          <strong>Debug mode</strong>
+          <span class="small-text">Node: {{ node.id }}</span>
+          <span v-if="node.sourceReference" class="small-text">Reference: {{ node.sourceReference }}</span>
+        </div>
+        <button type="button" class="btn btn-sm btn-ghost" @click="toggleDebugMode">
+          Disable debug
+        </button>
+      </section>
+      <button v-else type="button" class="debug-toggle" @click="toggleDebugMode">
+        Enable debug mode
+      </button>
+
       <p v-if="saveNotice" class="save-toast" role="status">{{ saveNotice }}</p>
       <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
 
@@ -106,7 +143,7 @@ function returnToMenu() {
 
       <div class="adventure-layout">
         <div class="story-column stack-md">
-          <article class="panel stack-md story-page">
+          <article id="story-content" class="panel stack-md story-page" aria-labelledby="story-title">
             <IllustrationPlaceholder :illustrations="node.illustrations" />
 
             <div
@@ -115,7 +152,31 @@ function returnToMenu() {
               aria-hidden="true"
             />
 
+            <section
+              v-if="state.lastResolvedCheck"
+              class="dice-outcome-card"
+              aria-live="polite"
+              aria-label="Random outcome"
+            >
+              <div class="dice-outcome-roll">
+                <span class="small-text">{{ state.lastResolvedCheck.prompt }}</span>
+                <strong>{{ state.lastResolvedCheck.roll.value }}</strong>
+              </div>
+              <div>
+                <h2>Outcome</h2>
+                <p v-if="state.lastResolvedCheck.outcomeLabel">
+                  {{ state.lastResolvedCheck.outcomeLabel }}
+                </p>
+                <p v-else>No outcome matched this number.</p>
+                <span v-if="state.lastResolvedCheck.outcomeMin !== undefined" class="small-text">
+                  Range {{ state.lastResolvedCheck.outcomeMin }}–{{ state.lastResolvedCheck.outcomeMax }}
+                  · Continued to {{ state.lastResolvedCheck.targetNodeId }}
+                </span>
+              </div>
+            </section>
+
             <div class="story-prose">
+              <h2 id="story-title" class="sr-only">{{ node.title }}</h2>
               <p v-for="(para, index) in node.text" :key="index">
                 {{ para }}
               </p>
@@ -193,11 +254,17 @@ function returnToMenu() {
                 type="button"
                 class="btn choice-btn"
                 :disabled="!entry.available"
+                :aria-describedby="!entry.available ? `choice-hint-${entry.choice.id}` : undefined"
+                :title="!entry.available ? entry.disabledReason : undefined"
                 @click="store.chooseOption(entry.choice.id)"
               >
                 <span class="choice-label">{{ entry.choice.label }}</span>
-                <span v-if="!entry.available && entry.choice.disabledHint" class="choice-hint">
-                  {{ entry.choice.disabledHint }}
+                <span
+                  v-if="!entry.available"
+                  :id="`choice-hint-${entry.choice.id}`"
+                  class="choice-hint"
+                >
+                  {{ entry.disabledReason }}
                 </span>
               </button>
             </div>
@@ -321,6 +388,94 @@ function returnToMenu() {
 </template>
 
 <style scoped>
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0.5rem;
+  z-index: 20;
+  padding: 0.75rem 1rem;
+  background: #f3e5c7;
+  color: #24180f;
+  border-radius: var(--radius-sm);
+}
+
+.skip-link:focus { left: 0.75rem; }
+
+.debug-toolbar,
+.debug-toggle {
+  border: 1px solid rgba(212, 168, 79, 0.55);
+  background: rgba(57, 37, 22, 0.72);
+  color: var(--text-primary);
+}
+
+.debug-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+}
+
+.debug-toolbar > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  align-items: baseline;
+}
+
+.debug-toggle {
+  align-self: flex-end;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.6rem;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-debug {
+  border-color: #b94f4f;
+  background: rgba(145, 44, 44, 0.28);
+  color: #f3caca;
+}
+
+.dice-outcome-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.85rem;
+  border: 2px solid #6f4b2d;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, rgba(247, 225, 175, 0.45), rgba(122, 79, 39, 0.3));
+}
+
+.dice-outcome-card h2 {
+  margin-bottom: 0.2rem;
+  font-family: var(--font-story);
+  font-size: 1.05rem;
+  color: #38281b;
+}
+
+.dice-outcome-card p,
+.dice-outcome-card .small-text { color: #38281b; }
+
+.dice-outcome-roll {
+  display: grid;
+  min-width: 4.5rem;
+  min-height: 4.5rem;
+  place-items: center;
+  padding: 0.45rem;
+  border: 2px double #6f4b2d;
+  background: rgba(255, 242, 207, 0.48);
+  color: #38281b;
+  text-align: center;
+}
+
+.dice-outcome-roll strong {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  line-height: 1;
+}
 .story-page {
   border: 3px double #6f4b2d;
   outline: 1px solid rgba(208, 164, 92, 0.3);
@@ -561,5 +716,21 @@ function returnToMenu() {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
+}
+
+@media (max-width: 480px) {
+  .debug-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .dice-outcome-card {
+    grid-template-columns: 1fr;
+  }
+
+  .dice-outcome-roll {
+    grid-template-columns: 1fr auto;
+    min-height: 0;
+  }
 }
 </style>
