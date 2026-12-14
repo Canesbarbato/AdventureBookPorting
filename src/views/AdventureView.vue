@@ -18,6 +18,7 @@ const saveModalMode = ref<'save' | 'load' | null>(null);
 const saveNotice = ref<string | null>(null);
 const debugMode = ref(
   route.query.debug === '1' ||
+    (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('debug') === '1') ||
     (typeof window !== 'undefined' && window.localStorage.getItem('chronicle-debug') === '1'),
 );
 
@@ -143,7 +144,7 @@ function toggleDebugMode() {
 
       <div class="adventure-layout">
         <div class="story-column stack-md">
-          <article id="story-content" class="panel stack-md story-page" aria-labelledby="story-title">
+          <article id="story-content" tabindex="-1" class="panel stack-md story-page" aria-labelledby="story-title">
             <IllustrationPlaceholder :illustrations="node.illustrations" />
 
             <div
