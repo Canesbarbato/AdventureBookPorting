@@ -117,6 +117,13 @@ function toggleDebugMode() {
           >
             Save Game
           </button>
+          <button
+            type="button"
+            class="btn btn-sm"
+            @click="router.push({ name: 'accessible-adventure', query: route.query })"
+          >
+            Accessible mode
+          </button>
           <button type="button" class="btn btn-sm btn-ghost" @click="returnToMenu">
             Return to Menu
           </button>

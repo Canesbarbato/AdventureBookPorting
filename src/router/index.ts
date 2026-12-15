@@ -1,5 +1,6 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import AdventureView from '@/views/AdventureView.vue';
+import AccessibleAdventureView from '@/views/AccessibleAdventureView.vue';
 import CharacterCreationView from '@/views/CharacterCreationView.vue';
 import CharacterSheetView from '@/views/CharacterSheetView.vue';
 import HomeView from '@/views/HomeView.vue';
@@ -22,6 +23,11 @@ const router = createRouter({
       path: '/adventure',
       name: 'adventure',
       component: AdventureView,
+    },
+    {
+      path: '/accessible/adventure',
+      name: 'accessible-adventure',
+      component: AccessibleAdventureView,
     },
     {
       path: '/character',
