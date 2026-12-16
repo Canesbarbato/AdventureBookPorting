@@ -119,7 +119,8 @@ function confirmChoice(): void {
         Review the choices carefully and resolve only what the passage allows.
       </p>
 
-      <div v-if="interaction.type === 'itemChoice'" class="interaction-options">
+      <fieldset v-if="interaction.type === 'itemChoice'" class="interaction-options">
+        <legend class="sr-only">Available decisions</legend>
         <div
           v-for="entry in options"
           :key="entry.option.id"
@@ -136,6 +137,7 @@ function confirmChoice(): void {
             {{ entry.option.label }}
           </button>
           <p v-if="!entry.available" class="interaction-disabled-reason">
+            <span class="sr-only">Unavailable:</span>
             {{ entry.disabledReason }}
           </p>
         </div>
@@ -169,9 +171,10 @@ function confirmChoice(): void {
         >
           Confirm selection
         </button>
-      </div>
+      </fieldset>
 
-      <div v-else class="interaction-options">
+      <fieldset v-else class="interaction-options">
+        <legend class="sr-only">Choose an item</legend>
         <p v-if="sourceItems.length" class="small-text">
           Select one item from {{ interaction.source }}:
         </p>
@@ -188,7 +191,7 @@ function confirmChoice(): void {
           <span v-if="entry.quantity > 1"> ({{ entry.quantity }} available)</span>
         </button>
 
-        <p v-if="!sourceItems.length" class="small-text">
+        <p v-if="!sourceItems.length" class="small-text" role="status">
           There are no items in this location to select.
         </p>
 
@@ -210,7 +213,7 @@ function confirmChoice(): void {
             Cancel
           </button>
         </div>
-      </div>
+      </fieldset>
     </div>
   </section>
 </template>
@@ -260,6 +263,13 @@ function confirmChoice(): void {
 .interaction-options {
   display: grid;
   gap: 0.65rem;
+}
+
+.interaction-options {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
 }
 
 .interaction-option {
