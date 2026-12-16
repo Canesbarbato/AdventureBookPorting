@@ -1,6 +1,8 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 import AdventureView from '@/views/AdventureView.vue';
 import AccessibleAdventureView from '@/views/AccessibleAdventureView.vue';
+import AccessibleCharacterCreationView from '@/views/AccessibleCharacterCreationView.vue';
+import AccessibleHomeView from '@/views/AccessibleHomeView.vue';
 import CharacterCreationView from '@/views/CharacterCreationView.vue';
 import CharacterSheetView from '@/views/CharacterSheetView.vue';
 import HomeView from '@/views/HomeView.vue';
@@ -28,6 +30,16 @@ const router = createRouter({
       path: '/accessible/adventure',
       name: 'accessible-adventure',
       component: AccessibleAdventureView,
+    },
+    {
+      path: '/accessible',
+      name: 'accessible-home',
+      component: AccessibleHomeView,
+    },
+    {
+      path: '/accessible/create',
+      name: 'accessible-create-character',
+      component: AccessibleCharacterCreationView,
     },
     {
       path: '/character',

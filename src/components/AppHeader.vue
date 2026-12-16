@@ -21,6 +21,10 @@ function goAdventure() {
 function goCreator() {
   router.push({ name: 'story-creator' });
 }
+
+function goAccessibleHome() {
+  router.push({ name: 'accessible-home' });
+}
 </script>
 
 <template>
@@ -55,6 +59,14 @@ function goCreator() {
           @click="goSheet"
         >
           Character
+        </button>
+        <button
+          v-if="route.name !== 'accessible-home' && route.name !== 'accessible-create-character' && route.name !== 'accessible-adventure'"
+          type="button"
+          class="btn btn-sm btn-ghost"
+          @click="goAccessibleHome"
+        >
+          Accessible mode
         </button>
         <button
           v-if="route.name !== 'home'"
