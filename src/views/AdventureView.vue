@@ -152,7 +152,10 @@ function toggleDebugMode() {
       <div class="adventure-layout">
         <div class="story-column stack-md">
           <article id="story-content" tabindex="-1" class="panel stack-md story-page" aria-labelledby="story-title">
-            <IllustrationPlaceholder :illustrations="node.illustrations" />
+            <IllustrationPlaceholder
+              :illustrations="node.illustrations"
+              :adventure-id="state.adventure.id"
+            />
 
             <div
               v-if="!node.illustrations?.length"

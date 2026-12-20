@@ -77,7 +77,7 @@ function begin(): void {
           <span><strong>Weaponskill</strong><span v-if="rolls.weaponskill !== null">: {{ WEAPONSKILL_TABLE[rolls.weaponskill] }}</span></span>
           <button type="button" class="btn btn-sm" @click="roll('weaponskill')">{{ rolls.weaponskill === null ? 'Roll' : 'Reroll' }} Weaponskill</button>
         </div>
-        <p v-if="rolls.equipment !== null">Additional equipment: {{ STARTING_EQUIPMENT_TABLE[rolls.equipment]?.name ?? 'None' }}</p>
+        <p v-if="rolls.equipment !== null">Additional equipment: {{ STARTING_EQUIPMENT_TABLE[rolls.equipment]?.label ?? 'None' }}</p>
       </fieldset>
 
       <div class="accessible-create-actions">

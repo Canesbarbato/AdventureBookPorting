@@ -11,7 +11,12 @@ import {
   type EvaluatedInteractionOption,
   type InteractionResolution,
 } from '@/engine/gameEngine';
-import { parseAdventureJson } from '@/services/adventureLoader';
+import { parseAdventureJson, validateAdventure } from '@/services/adventureLoader';
+import {
+  listLocalImports,
+  saveLocalImport,
+} from '@/services/browserImport/localImportStorage';
+import type { ImportedAsset } from '@/services/browserImport/semanticParser';
 import { DiceService } from '@/services/dice';
 import { SaveStorageService } from '@/services/storage';
 import type {
@@ -64,20 +69,43 @@ export const useGameStore = defineStore('game', () => {
 
   async function initAdventures(): Promise<void> {
     const custom = loadStoredCustomAdventures(storage);
+    const startupErrors: string[] = [];
+    let imported: Adventure[] = [];
+    try {
+      const stored = await listLocalImports();
+      for (const [index, adventure] of stored.entries()) {
+        const validation = validateAdventure(adventure);
+        if (validation.valid) {
+          imported.push(adventure);
+        } else {
+          startupErrors.push(
+            `Local browser import ${index + 1} is invalid: ${validation.errors.join(' ')}`,
+          );
+        }
+      }
+    } catch (error) {
+      startupErrors.push(
+        `Local browser imports could not be loaded: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
+    }
     let devLocal: Adventure[] = [];
     try {
       devLocal = await fetchDevSourceAdventures();
-      errorMessage.value = null;
     } catch (error) {
-      errorMessage.value = `Local semantic adventure could not be loaded: ${
-        error instanceof Error ? error.message : String(error)
-      }`;
+      startupErrors.push(
+        `Local semantic adventure could not be loaded: ${
+          error instanceof Error ? error.message : String(error)
+        }`,
+      );
     }
     const map = new Map<string, Adventure>();
-    for (const adv of [...devLocal, ...custom]) {
+    for (const adv of [...devLocal, ...custom, ...imported, ...adventures.value]) {
       map.set(adv.id, adv);
     }
     adventures.value = Array.from(map.values());
+    errorMessage.value = startupErrors.length > 0 ? startupErrors.join(' ') : null;
     if (!adventures.value.some((a) => a.id === selectedAdventureId.value)) {
       selectedAdventureId.value = adventures.value[0]?.id ?? '';
     }
@@ -160,6 +188,23 @@ export const useGameStore = defineStore('game', () => {
     adventures.value = Array.from(map.values());
     selectedAdventureId.value = result.adventure.id;
     return result;
+  }
+
+  async function importBrowserAdventure(
+    adventure: Adventure,
+    assets: ImportedAsset[],
+  ): Promise<{ adventure: Adventure; warnings: string[] }> {
+    const validation = validateAdventure(adventure);
+    if (!validation.valid) {
+      throw new Error(`Imported adventure is invalid: ${validation.errors.join(' ')}`);
+    }
+    await saveLocalImport(adventure, assets);
+    const map = new Map(adventures.value.map((item) => [item.id, item]));
+    map.set(adventure.id, adventure);
+    adventures.value = Array.from(map.values());
+    selectedAdventureId.value = adventure.id;
+    errorMessage.value = null;
+    return { adventure, warnings: validation.warnings };
   }
 
   function startNewAdventure(adventureId: string, character: Character): void {
@@ -404,6 +449,7 @@ export const useGameStore = defineStore('game', () => {
     refreshSaves,
     selectAdventure,
     importAdventureJsonText,
+    importBrowserAdventure,
     startNewAdventure,
     continueWithCompletedCharacter,
     chooseOption,

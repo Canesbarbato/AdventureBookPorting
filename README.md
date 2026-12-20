@@ -8,11 +8,12 @@ Chronicle Engine is a mobile-first Vue 3 and TypeScript gamebook runtime. Book r
 - Action Chart inventory split across weapons, backpack, worn equipment, hand-carried items, Special Items, Meals, and the belt pouch.
 - Reusable condition/effect evaluation, story flags, random checks, Combat Results Table combat, evasion, death, save/load, and adventure completion.
 - Persistent browser save slots and cross-adventure character progression.
+- Local XHTML folder, multi-file, ZIP, and EPUB imports parsed in a Web Worker.
 - Development-only loading of local adventure data and illustrations. Sourcebook files are not included in production bundles.
 
 ## Setup and commands
 
-Requires Node.js 20+ and npm.
+Requires Node.js 26 (see `.nvmrc`) and npm 10+.
 
 ```bash
 npm install
@@ -45,6 +46,18 @@ Generate the semantic JSON locally with `npm run parse:book1`, then import that 
 using **Import JSON**. This keeps the test book on the device instead of distributing it through
 the public site.
 
+The **Import a local XHTML adventure** controls also accept numbered XHTML/HTML files, a folder,
+ZIP, or EPUB. EPUB spine order is respected. The selected files are parsed locally in a Web Worker;
+they are not uploaded. The semantic adventure and referenced raster images are stored in the
+browser's IndexedDB and are available after reload. Imports require IndexedDB support.
+
+Browser imports are limited to 128 MiB compressed archives, 64 MiB per extracted file, 256 MiB
+total imported content, and 10,000 files. Numbered sections are turned into playable nodes;
+reference and front-matter pages are skipped. Choices, discipline and Gold conditions, combat,
+random-table ranges, common inventory actions, and local illustrations are translated into the
+runtime schema. Unsupported or incomplete details are reported as import warnings for review.
+Only PNG, JPEG, GIF, and WebP illustrations are retained; external assets are never fetched.
+
 GitHub Pages is public by default. A truly private Pages site requires GitHub Enterprise Cloud;
 a private repository alone does not make the published site private. Do not publish source-derived
 content unless its license permits redistribution.
@@ -73,7 +86,8 @@ The typed domain model is in `src/types/game.ts`. It keeps these layers distinct
 2. Draft JSON produced by `tools/parse_sourcebook.py`.
 3. Normalized semantic adventures produced by `tools/normalize_adventure.py`.
 4. Runtime rules and entities in `src/data/book1Rules.ts` and state transitions in `src/engine/`.
-5. Vue presentation in `src/views/` and `src/components/`.
+5. Local browser source adapters and semantic conversion in `src/services/browserImport/`.
+6. Vue presentation in `src/views/` and `src/components/`.
 
 An adventure is a map of semantic node IDs, with narrative text and explicit choices:
 
@@ -126,7 +140,7 @@ An adventure is a map of semantic node IDs, with narrative text and explicit cho
 - `CombatEncounter` and `EnemyDefinition` define an encounter. `src/engine/combat.ts` applies the random number and Combat Results tables, discipline bonuses, death checks, and book-rule evasion.
 - `Progression` records completed adventures, unlocked ranks, and additional Discipline selections. `prepareCharacterForNextAdventure` validates and applies the next Discipline.
 
-Choice conditions are all required. Effects are applied in order. Story-node IDs and all asset metadata remain semantic; parser-specific logic belongs in the Python extraction/normalization tools, not Vue components. Source references are internal metadata and should not be rendered as player-facing page directions.
+Choice conditions are all required. Effects are applied in order. Story-node IDs and all asset metadata remain semantic. Python extraction/normalization tools and browser import code both produce the runtime adventure schema; view components only present it. Source references are internal metadata and should not be rendered as player-facing page directions.
 
 Each normalized story node uses three item-action fields: `effects` are high-confidence automatic effects applied on entry; `interactions` are player decisions that must be resolved before story progression; and `itemEvents` are the parser audit trail, retained for debugging and never rendered to players. `reviewFlags` remain review metadata. No separate `actions` representation is introduced. `InteractionRenderer.vue` displays `itemChoice` and `itemSelection` prompts; the engine validates selections, applies their effects atomically, and blocks navigation until each interaction is resolved. Unresolved amounts are not guessed: Gold rewards can be explicitly entered when the parsed amount is unknown, and invalid resolutions leave the interaction open with an error.
 
@@ -148,5 +162,6 @@ tools/
   parse_sourcebook.py
   normalize_adventure.py
   item_rules.py
+src/services/browserImport/  # Local file adapters, EPUB/ZIP handling, worker parser, IndexedDB
 tests/           # Synthetic rules and runtime tests
 ```

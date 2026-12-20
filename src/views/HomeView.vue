@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
+import BrowserAdventureImporter from '@/components/BrowserAdventureImporter.vue';
 import SaveLoadModal from '@/components/SaveLoadModal.vue';
 import { BOOK1_DISCIPLINES } from '@/data/book1Rules';
 import { useGameStore } from '@/stores/gameStore';
@@ -98,7 +99,7 @@ async function handleAdventureFileUpload(event: Event) {
         </p>
         <p class="small-text legal-notice">
           Independent educational project. Sourcebook text and illustrations are not included in
-          the public build. Use the local JSON importer for content you are licensed to use.
+          the public build. Import local content only when you are licensed to use it.
         </p>
       </div>
 
@@ -246,6 +247,8 @@ async function handleAdventureFileUpload(event: Event) {
         </p>
       </div>
     </section>
+
+    <BrowserAdventureImporter />
 
     <SaveLoadModal
       v-if="showLoadModal"

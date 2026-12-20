@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+import BrowserAdventureImporter from '@/components/BrowserAdventureImporter.vue';
 import SaveLoadModal from '@/components/SaveLoadModal.vue';
 import { useGameStore } from '@/stores/gameStore';
 
@@ -75,7 +76,7 @@ async function importAdventure(event: Event): Promise<void> {
           <span>{{ adventure.nodeCount }} sections. {{ adventure.summary }}</span>
         </button>
       </div>
-      <p v-else role="status">No adventure is loaded. Import a licensed JSON adventure to begin.</p>
+      <p v-else role="status">No adventure is loaded. Import licensed JSON or a local XHTML, ZIP, or EPUB source to begin.</p>
 
       <div class="accessible-home-actions">
         <button type="button" class="btn btn-primary" :disabled="!store.selectedAdventure" @click="begin">Create character</button>
@@ -84,6 +85,8 @@ async function importAdventure(event: Event): Promise<void> {
       </div>
       <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
     </section>
+
+    <BrowserAdventureImporter />
 
     <section class="panel stack-sm" aria-labelledby="accessible-help-title">
       <h2 id="accessible-help-title" class="panel-title">How this mode works</h2>
