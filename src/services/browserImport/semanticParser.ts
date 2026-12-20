@@ -10,6 +10,7 @@ import type {
   StoryNode,
 } from '@/types/game';
 import type { SourceBundle, SourceFile } from './sourceBundle';
+import type { RuleProfileId } from '@/rules/types';
 
 export interface ImportDiagnostic {
   severity: 'info' | 'warning';
@@ -146,6 +147,7 @@ const DISCIPLINE_PATTERNS: Array<[string, RegExp]> = [
 export async function parseSourceBundle(
   bundle: SourceBundle,
   onProgress?: (completed: number, total: number) => void,
+  ruleProfileId?: RuleProfileId,
 ): Promise<BrowserParseResult> {
   const warnings: ImportDiagnostic[] = [];
   const htmlFiles = orderedHtmlFiles(bundle);
@@ -416,9 +418,11 @@ export async function parseSourceBundle(
     ].find((candidate) => candidate && !/^\d+$/.test(candidate)) ??
     'Imported Gamebook Adventure';
   const adventureId = slugify(metadataTitle) || 'imported-adventure';
+  const resolvedRuleProfileId = ruleProfileId ?? inferRuleProfileId(bundle, metadataTitle);
   const adventure: Adventure = {
     id: adventureId,
     title: metadataTitle,
+    ruleProfileId: resolvedRuleProfileId,
     version: '1.0.0-imported',
     summary: `Locally imported adventure (${Object.keys(nodes).length} sections).`,
     estimatedMinutes: Math.max(5, Object.keys(nodes).length * 2),
@@ -432,6 +436,17 @@ export async function parseSourceBundle(
     warnings,
     assets: Array.from(usedAssets.values()),
   };
+}
+
+function inferRuleProfileId(bundle: SourceBundle, title: string): RuleProfileId {
+  const source = `${title} ${bundle.files.map((file) => file.path).join(' ')}`.toLowerCase();
+  if (/grey star|grey-star|\/gs\//.test(source)) return 'grey-star';
+  if (/freeway warrior|freeway-warrior|\/fw\//.test(source)) return 'freeway-warrior';
+  const bookNumber = Number(source.match(/(?:^|\/)0?(\d{1,2})[a-z][a-z0-9_-]*(?:\/|$)/)?.[1] ?? 1);
+  if (bookNumber <= 5) return 'lone-wolf-kai';
+  if (bookNumber <= 12) return 'lone-wolf-magnakai';
+  if (bookNumber <= 20) return 'lone-wolf-grand-master';
+  return 'lone-wolf-new-order';
 }
 
 function orderedHtmlFiles(bundle: SourceBundle): SourceFile[] {

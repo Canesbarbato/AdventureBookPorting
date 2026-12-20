@@ -1,5 +1,6 @@
 import type { BrowserParseResult } from './semanticParser';
 import type { SourceBundle } from './sourceBundle';
+import type { RuleProfileId } from '@/rules/types';
 
 export interface BrowserParseProgress {
   completed: number;
@@ -17,6 +18,7 @@ export function parseInWorker(
   bundle: SourceBundle,
   options: {
     signal?: AbortSignal;
+    ruleProfileId?: RuleProfileId;
     onProgress?: (progress: BrowserParseProgress) => void;
   } = {},
 ): Promise<BrowserParseResult> {
@@ -69,7 +71,7 @@ export function parseInWorker(
 
     try {
       const transfer = bundle.files.map((file) => file.data);
-      worker.postMessage({ id, bundle }, transfer);
+      worker.postMessage({ id, bundle, ruleProfileId: options.ruleProfileId }, transfer);
     } catch (error) {
       finish(error instanceof Error ? error : new Error(String(error)));
     }

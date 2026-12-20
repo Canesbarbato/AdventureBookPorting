@@ -1,9 +1,11 @@
 import { parseSourceBundle } from './semanticParser';
 import type { SourceBundle } from './sourceBundle';
+import type { RuleProfileId } from '@/rules/types';
 
 type WorkerRequest = {
   id: number;
   bundle: SourceBundle;
+  ruleProfileId?: RuleProfileId;
 };
 
 type WorkerResponse =
@@ -22,11 +24,11 @@ interface WorkerScope {
 const workerScope = self as unknown as WorkerScope;
 
 workerScope.addEventListener('message', async (event) => {
-  const { id, bundle } = event.data;
+  const { id, bundle, ruleProfileId } = event.data;
   try {
     const result = await parseSourceBundle(bundle, (completed, total) => {
       workerScope.postMessage({ id, type: 'progress', completed, total });
-    });
+    }, ruleProfileId);
     workerScope.postMessage(
       { id, type: 'result', result },
       result.assets.map((asset) => asset.data),

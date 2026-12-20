@@ -7,6 +7,7 @@ import {
   WEAPONSKILL_TABLE,
 } from '@/data/book1Rules';
 import { addItemToCharacter, cloneCharacter } from '@/engine/inventory';
+import { getRuleProfile } from '@/rules/profiles';
 import { DiceService } from '@/services/dice';
 import type { Character, GameMode, ItemDefinition } from '@/types/game';
 
@@ -28,6 +29,9 @@ export function createBook1Character(
   dice?: DiceService,
 ): Character {
   const random = dice ?? new DiceService();
+  const settings = getRuleProfile('lone-wolf-kai').settings;
+  const combatSettings = settings.attributes.combatSkill;
+  const enduranceSettings = settings.attributes.endurance;
   const knownDisciplines = new Set(BOOK1_DISCIPLINES.map((discipline) => discipline.id));
   const invalidDiscipline = input.disciplines.find(
     (disciplineId) => !knownDisciplines.has(disciplineId),
@@ -36,7 +40,7 @@ export function createBook1Character(
     throw new Error(`Unknown Book 1 Kai Discipline "${invalidDiscipline}".`);
   }
 
-  if (input.disciplines.length !== REQUIRED_BOOK1_DISCIPLINES) {
+  if (input.disciplines.length !== (settings.disciplineSelection?.required ?? REQUIRED_BOOK1_DISCIPLINES)) {
     throw new Error(
       `Book 1 requires selecting exactly ${REQUIRED_BOOK1_DISCIPLINES} Kai Disciplines (got ${input.disciplines.length}).`,
     );
@@ -50,16 +54,16 @@ export function createBook1Character(
   if (
     input.combatSkillBase !== undefined &&
     (!Number.isInteger(input.combatSkillBase) ||
-      input.combatSkillBase < 10 ||
-      input.combatSkillBase > 19)
+      input.combatSkillBase < (combatSettings.minimum ?? 10) ||
+      input.combatSkillBase > (combatSettings.maximum ?? 19))
   ) {
     throw new Error('Book 1 Combat Skill must be between 10 and 19.');
   }
   if (
     input.enduranceMax !== undefined &&
     (!Number.isInteger(input.enduranceMax) ||
-      input.enduranceMax < 20 ||
-      input.enduranceMax > 29)
+      input.enduranceMax < (enduranceSettings.minimum ?? 20) ||
+      input.enduranceMax > (enduranceSettings.maximum ?? 29))
   ) {
     throw new Error('Book 1 Endurance must be between 20 and 29.');
   }
@@ -83,12 +87,12 @@ export function createBook1Character(
   const csRoll =
     input.combatSkillBase !== undefined
       ? input.combatSkillBase
-      : 10 + random.rollRandomTable(0, 9, 'Starting Combat Skill').value;
+      : (combatSettings.initialOffset ?? 10) + random.rollRandomTable(0, 9, 'Starting Combat Skill').value;
 
   const endRoll =
     input.enduranceMax !== undefined
       ? input.enduranceMax
-      : 20 + random.rollRandomTable(0, 9, 'Starting Endurance').value;
+      : (enduranceSettings.initialOffset ?? 20) + random.rollRandomTable(0, 9, 'Starting Endurance').value;
 
   const goldCrowns =
     input.startingGold !== undefined
@@ -119,6 +123,7 @@ export function createBook1Character(
   let character: Character = {
     id: input.id ?? `lw-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
     name: input.name.trim() || 'Lone Wolf',
+    ruleProfileId: 'lone-wolf-kai',
     gameMode: input.gameMode,
     rank: 'Initiate',
     combatSkill: {

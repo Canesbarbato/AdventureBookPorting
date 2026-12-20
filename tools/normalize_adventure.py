@@ -307,10 +307,28 @@ def normalize_adventure(draft: dict[str, Any]) -> dict[str, Any]:
         for node_id, node_data in nodes.items()
     }
 
+    book_number = draft.get("bookNumber")
+    series = draft.get("series", "lone-wolf")
+    if series == "grey-star":
+        rule_profile = "grey-star"
+    elif series == "freeway-warrior":
+        rule_profile = "freeway-warrior"
+    elif series == "lone-wolf" and (book_number or 1) <= 5:
+        rule_profile = "lone-wolf-kai"
+    elif series == "lone-wolf" and (book_number or 0) <= 12:
+        rule_profile = "lone-wolf-magnakai"
+    elif series == "lone-wolf" and (book_number or 0) <= 20:
+        rule_profile = "lone-wolf-grand-master"
+    else:
+        rule_profile = "lone-wolf-new-order"
     return {
         "id": draft.get("id", "flight-from-the-dark"),
         "title": draft.get("title", "Flight from the Dark"),
-        "subtitle": "Book 1 — Semantic Normalized Edition",
+        "subtitle": f"{series.replace('-', ' ').title()} Book {book_number} — Semantic Normalized Edition" if book_number else "Semantic Normalized Edition",
+        "ruleProfileId": rule_profile,
+        "series": series,
+        "bookNumber": book_number,
+        **({"author": draft["author"]} if draft.get("author") else {}),
         "version": "1.0.0-normalized",
         "summary": (
             f"Normalized solo adventure ({len(normalized_nodes)} sections) derived locally "

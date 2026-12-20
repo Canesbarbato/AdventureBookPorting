@@ -4,6 +4,8 @@
  * be displayed in player-facing UI.
  */
 
+import type { RuleProfileId } from '@/rules/types';
+
 export type GameMode = 'standard' | 'hard';
 
 export type CharacterStatus = 'alive' | 'dead' | 'completed';
@@ -176,6 +178,7 @@ export interface Progression {
 export interface Character {
   id: string;
   name: string;
+  ruleProfileId?: RuleProfileId;
   gameMode: GameMode;
   rank: string;
   combatSkill: {
@@ -300,6 +303,9 @@ export interface StoryNode {
 export interface Adventure {
   id: string;
   title: string;
+  ruleProfileId?: RuleProfileId;
+  series?: string;
+  bookNumber?: number;
   subtitle?: string;
   version: string;
   summary: string;

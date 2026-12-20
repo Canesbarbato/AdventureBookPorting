@@ -39,6 +39,7 @@ import type {
   ResolvedDiceCheck,
   StoryNode,
 } from '@/types/game';
+import { getRuleProfile } from '@/rules/profiles';
 
 export interface EvaluatedChoice {
   choice: Choice;
@@ -76,6 +77,10 @@ export class GameEngine {
 
   startAdventure(adventure: Adventure, character: Character): EngineState {
     const freshChar = cloneCharacter(character);
+    const ruleProfile = getRuleProfile(
+      adventure.ruleProfileId ?? character.ruleProfileId ?? 'lone-wolf-kai',
+    );
+    freshChar.ruleProfileId = ruleProfile.id;
     freshChar.status = 'alive';
     freshChar.deathTimestamp = undefined;
 
@@ -89,7 +94,7 @@ export class GameEngine {
       lastResolvedCheck: null,
       history: [],
       eventLog: [
-        `Began "${adventure.title}" in ${freshChar.gameMode.toUpperCase()} mode.`,
+        `Began "${adventure.title}" in ${freshChar.gameMode.toUpperCase()} mode using ${ruleProfile.name}.`,
       ],
       activeInteraction: null,
       pendingInteractions: [],

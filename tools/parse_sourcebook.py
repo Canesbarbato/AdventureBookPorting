@@ -892,9 +892,13 @@ def parse_book(source_dir: Path) -> dict:
         for filename in FRONT_MATTER_FILES
         if (source_dir / filename).exists()
     ]
+    metadata = parse_book_metadata(source_dir)
     return {
-        "id": "flight-from-the-dark",
-        "title": "Flight from the Dark",
+        "id": metadata["id"],
+        "title": metadata["title"],
+        "series": metadata["series"],
+        "bookNumber": metadata.get("bookNumber"),
+        "author": metadata.get("author"),
         "sourceFormat": "project-aon-xhtml",
         "startingNode": "section-1",
         "frontMatter": {page["id"]: page for page in front_matter},
@@ -904,6 +908,38 @@ def parse_book(source_dir: Path) -> dict:
             "sectionCount": len(nodes),
             "terminalSectionCount": sum(node["terminal"] for node in nodes),
         },
+    }
+
+
+def _slugify(value: str) -> str:
+    value = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    return value or "untitled-adventure"
+
+
+def parse_book_metadata(source_dir: Path) -> dict:
+    title_path = source_dir / "title.htm"
+    raw = title_path.read_text(encoding="utf-8") if title_path.exists() else ""
+    h1_match = re.search(r"<h1[^>]*>(.*?)</h1>", raw, re.IGNORECASE | re.DOTALL)
+    title_match = re.search(r"<title[^>]*>(.*?)</title>", raw, re.IGNORECASE | re.DOTALL)
+    if h1_match:
+        title = re.sub(r"<[^>]+>", "", h1_match.group(1)).strip()
+    elif title_match:
+        title = re.sub(r"<[^>]+>", "", title_match.group(1)).strip()
+        title = re.sub(r"\s*:\s*Title Page\s*$", "", title, flags=re.IGNORECASE)
+    else:
+        title = source_dir.name
+    title = re.sub(r"\s+", " ", unescape(title))
+    h2_match = re.search(r"<h2[^>]*>(.*?)</h2>", raw, re.IGNORECASE | re.DOTALL)
+    author = re.sub(r"<[^>]+>", "", h2_match.group(1)).strip() if h2_match else None
+    author = re.sub(r"\s+", " ", unescape(author)) if author else None
+    series = {"lw": "lone-wolf", "gs": "grey-star", "fw": "freeway-warrior"}.get(
+        source_dir.parent.name.lower(), source_dir.parent.name.lower()
+    )
+    number_match = re.match(r"(?P<number>\d+)", source_dir.name)
+    return {
+        "id": _slugify(title), "title": title, "series": series,
+        "bookNumber": int(number_match.group("number")) if number_match else None,
+        "author": author,
     }
 
 
