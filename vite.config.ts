@@ -78,4 +78,43 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const normalizedId = id.replaceAll('\\', '/');
+
+          if (normalizedId.includes('/node_modules/')) {
+            if (/\/node_modules\/(?:vue|pinia|vue-router)(?:\/|$)/.test(normalizedId)) {
+              return 'vendor-vue';
+            }
+            if (/\/node_modules\/(?:jszip|linkedom)(?:\/|$)/.test(normalizedId)) {
+              return 'vendor-import';
+            }
+            return 'vendor';
+          }
+
+          if (normalizedId.includes('/src/services/browserImport/')) {
+            return 'scope-browser-import';
+          }
+          if (
+            normalizedId.includes('/src/engine/') ||
+            normalizedId.includes('/src/stores/') ||
+            normalizedId.includes('/src/services/storage') ||
+            normalizedId.includes('/src/services/adventureLoader') ||
+            normalizedId.includes('/src/data/')
+          ) {
+            return 'scope-game-engine';
+          }
+          if (normalizedId.includes('/src/components/')) {
+            return 'scope-components';
+          }
+          if (normalizedId.includes('/src/views/')) {
+            return 'scope-views';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
 });

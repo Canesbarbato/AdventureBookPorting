@@ -58,7 +58,9 @@ interface ItemEvent {
   locations?: Array<'weapons' | 'backpack'>;
   sourceText: string;
   paragraphIndex: number;
+  confidence: 'high' | 'review';
   reviewRequired: boolean;
+  optional?: boolean;
   actionChart?: boolean;
 }
 
@@ -71,7 +73,7 @@ interface ItemAlias {
 const SECTION_FILE_RE = /^(?:sect|section[-_]?)?(\d+)\.(?:html?|xhtml)$/i;
 const SECTION_HEADING_RE = /^(?:section\s*)?(\d+)(?:\s*[:.\-–—]\s*.*)?$/i;
 const NONPLAYABLE_PAGE_RE =
-  /^(?:title|tssf|dedicate|gamerulz|discplnz|equipmnt|cmbtrulz|crsumary|crtable|random|levels|kaiwisdm|action)\.html?$/i;
+  /^(?:title|tssf|dedicate|acknwldg|gamerulz|discplnz|equipmnt|cmbtrulz|crsumary|crtable|random|levels|kaiwisdm|action|license|errata|footnotz|numbered|map|illstrat)\.html?$/i;
 const RANGE_RE = /(?<min>\d)\s*[–-]\s*(?<max>\d)/;
 const COMBAT_RE =
   /^(.*?):\s*COMBAT\s*SKILL\s*(\d+)\s*ENDURANCE\s*(\d+)\s*$/i;
@@ -103,7 +105,7 @@ const ITEM_ALIASES: ItemAlias[] = [
   { id: 'message', pattern: /\bmessage\b/gi, location: 'specialItems' },
 ];
 const ITEM_ADD_RE =
-  /\b(?:find|found|discover(?:ed)?|reveal(?:ed)?|pick(?:ed)?\s+up|take|took|taken|keep|kept|given|give|gave|receive(?:d)?|gain(?:ed)?|get|got|steal|stole|gather(?:ed)?|scrape(?:d)?|place(?:d)?|slip(?:ped)?|wear|wore|put|mark(?:ed)?|claim(?:ed)?|award(?:ed)?|hand(?:ed)?|grant(?:ed)?)\b/i;
+  /\b(?:find|finds|found|discover(?:s|ed)?|reveal(?:s|ed)?|pick(?:s|ed)?\s+up|take|takes|took|taken|keep|keeps|kept|given|give|gives|gave|receive(?:s|d)?|gain(?:s|ed)?|get|gets|got|steal|steals|stole|gather(?:s|ed)?|scrape(?:s|d)?|place(?:s|d)?|slip(?:s|ped)?|wear|wears|wore|put|puts|mark(?:s|ed)?|claim(?:s|ed)?)\b/i;
 const ITEM_REMOVE_RE =
   /\b(?:erase|discard|drop(?:ped)?|lose|lost|give|gave|leave|left|remove)\b/i;
 const ITEM_USE_RE =
@@ -368,7 +370,7 @@ export async function parseSourceBundle(
       if (victoryChoice) {
         node.combat = {
           enemy: {
-            id: `enemy-${parsed.sectionId}`,
+            id: `enemy-section-${parsed.sectionId}-1`,
             name: primary.name,
             combatSkill: primary.combatSkill,
             endurance: primary.endurance,
@@ -457,6 +459,7 @@ function compareSourceFiles(left: SourceFile, right: SourceFile): number {
 }
 
 function sectionIdFrom(path: string, main: Element): string | undefined {
+  if (NONPLAYABLE_PAGE_RE.test(basename(path))) return undefined;
   const fileMatch = SECTION_FILE_RE.exec(basename(path));
   if (fileMatch) return normalizeSectionId(fileMatch[1]);
   for (const heading of main.querySelectorAll('h1, h2, h3, h4')) {
@@ -476,7 +479,7 @@ function sectionReference(href: string, label: string): string | undefined {
     cleanHref,
   );
   if (hrefMatch) return normalizeSectionId(hrefMatch[1]);
-  const fragmentMatch = /(?:section[-_]?|sect)(\d+)/i.exec(href);
+  const fragmentMatch = /^#(?:section[-_]?|sect)(\d+)$/i.exec(href);
   if (fragmentMatch) return normalizeSectionId(fragmentMatch[1]);
   return textualReference ? normalizeSectionId(textualReference) : undefined;
 }
@@ -532,10 +535,23 @@ function extractIllustrations(
     const sourceFile = imageFiles.get(path.toLowerCase());
     const asset = `local:${path}`;
     const alt = cleanText(image.getAttribute('alt') ?? '');
+    const stem = basename(path).replace(/\.[^.]+$/, '');
+    const primary = /^ill(\d+)$/i.exec(stem);
+    const secondary = /^small(\d+)$/i.exec(stem);
+    const number = Number(primary?.[1] ?? secondary?.[1]);
     illustrations.push({
       asset,
-      name: alt || basename(path),
-      category: 'primary',
+      name: primary
+        ? `Illustration ${toRoman(number)}`
+        : secondary
+          ? `Secondary illustration ${number}`
+          : `Illustration asset ${stem}`,
+      category: primary ? 'primary' : secondary ? 'secondary' : 'reference',
+      contentName: primary
+        ? `Illustration ${number}`
+        : secondary
+          ? `Secondary illustration ${number}`
+          : stem,
       ...(alt ? { alt } : {}),
     });
     if (!sourceFile) {
@@ -556,6 +572,25 @@ function extractIllustrations(
   return illustrations;
 }
 
+function toRoman(number: number): string {
+  const values: Array<[number, string]> = [
+    [10, 'X'],
+    [9, 'IX'],
+    [5, 'V'],
+    [4, 'IV'],
+    [1, 'I'],
+  ];
+  let result = '';
+  let remaining = number;
+  for (const [value, symbol] of values) {
+    while (remaining >= value) {
+      result += symbol;
+      remaining -= value;
+    }
+  }
+  return result;
+}
+
 function cleanText(value: string): string {
   return value
     .replace(/\u00a0/g, ' ')
@@ -566,6 +601,7 @@ function cleanText(value: string): string {
 
 function semanticizeChoiceLabel(value: string): string {
   const label = cleanText(value)
+    .replace(/^\s*(?:turn|go|proceed)\s+to\s+\d+\s+/i, '')
     .replace(CHOICE_REFERENCE_RE, '')
     .replace(/\s*\.\s*$/, '')
     .trim();
@@ -609,7 +645,8 @@ function extractItemActions(paragraphs: string[]): {
   const events: ItemEvent[] = [];
   paragraphs.forEach((paragraph, paragraphIndex) => {
     const sentences = paragraph.split(/(?<=[.!?])\s+/);
-    for (const sentence of sentences) {
+    const paragraphOptional = /\b(?:may|if you wish|if you choose|if you decide|decide whether or not to keep)\b/i.test(paragraph);
+    for (const [sentenceIndex, sentence] of sentences.entries()) {
       if (
         /\berase all (?:your )?weapons and backpack items\b|\berase all.*backpack\b/i.test(
           sentence,
@@ -621,6 +658,7 @@ function extractItemActions(paragraphs: string[]): {
           locations: ['weapons', 'backpack'],
           sourceText: sentence,
           paragraphIndex,
+          confidence: 'high',
           reviewRequired: false,
         });
       }
@@ -631,6 +669,7 @@ function extractItemActions(paragraphs: string[]): {
           locations: ['backpack', 'weapons'],
           sourceText: sentence,
           paragraphIndex,
+          confidence: 'high',
           reviewRequired: false,
         });
         continue;
@@ -643,12 +682,59 @@ function extractItemActions(paragraphs: string[]): {
           quantity: 1,
           sourceText: sentence,
           paragraphIndex,
+          confidence: 'high',
           reviewRequired: true,
         });
         continue;
       }
-      const mentions = itemMentions(sentence);
-      for (const mention of mentions) {
+      const mentionsWithContext = itemMentions(sentence).map((mention) => ({
+        mention,
+        itemSentence: sentence,
+        sourceText: sentence,
+        fromActionChart: false,
+      }));
+      if (sentenceIndex > 0) {
+        const previousSentence = sentences[sentenceIndex - 1];
+        if (/\b(?:take|takes|took)\s+(?:them|it)\b/i.test(sentence)) {
+          for (const mention of itemMentions(previousSentence)) {
+            if (mention.itemId !== 'backpack' && mention.itemId !== 'meal') {
+              mentionsWithContext.push({
+                mention,
+                itemSentence: previousSentence,
+                sourceText: `${previousSentence.trim()} ${sentence.trim()}`,
+                fromActionChart: false,
+              });
+            }
+          }
+        }
+        if (/\bmark\s+(?:this|these|it|them)\s+on\s+(?:your\s+)?(?:kai\s+)?action chart\b/i.test(sentence)) {
+          for (const mention of itemMentions(previousSentence)) {
+            if (mention.itemId !== 'backpack') {
+              mentionsWithContext.push({
+                mention,
+                itemSentence: previousSentence,
+                sourceText: `${previousSentence.trim()} ${sentence.trim()}`,
+                fromActionChart: true,
+              });
+            }
+          }
+        }
+      }
+      // Match the Python parser's per-sentence de-duplication. If an Action
+      // Chart follow-up names the same item, that context wins because it
+      // carries the persistence semantics needed by the game engine.
+      const uniqueMentions = new Map<
+        string,
+        (typeof mentionsWithContext)[number]
+      >();
+      for (const context of mentionsWithContext) {
+        const existing = uniqueMentions.get(context.mention.itemId);
+        if (!existing || context.fromActionChart) {
+          uniqueMentions.set(context.mention.itemId, context);
+        }
+      }
+      for (const context of uniqueMentions.values()) {
+        const { mention, itemSentence, sourceText, fromActionChart } = context;
         if (
           mention.itemId === 'backpack' &&
           (!/\b(?:find|found|discover|discovered|two|three|four|five|a|an)\s+(?:\w+\s+)*backpacks?\b/i.test(
@@ -660,40 +746,66 @@ function extractItemActions(paragraphs: string[]): {
         ) {
           continue;
         }
-        const preceding = sentence.slice(0, mention.index);
+        const preceding = itemSentence.slice(0, mention.index);
         if (
           /\b(?:no|not|never|without|neither)\s+(?:a|an|any|the)?\s*$/i.test(preceding)
         ) {
           continue;
         }
-        const quantity = quantityBefore(preceding);
-        const detectedType = getItemEventType(mention.itemId, sentence);
+        const explicitQuantity = quantityBefore(preceding);
+        const quantity = explicitQuantity ?? 1;
+        const detectedType = fromActionChart
+          ? 'addItem'
+          : getItemEventType(mention.itemId, sentence);
         const unknownGoldAmount =
           detectedType === 'addItem' &&
           mention.itemId === 'gold-crowns' &&
-          quantity === undefined &&
+          explicitQuantity === undefined &&
           /\bgold crowns\b/i.test(mention.text);
         const type = unknownGoldAmount ? 'addGold' : detectedType;
         if (!type) continue;
         if (
           type === 'addItem' &&
-          /\b(?:do not|don't|never)\s+(?:get|find|take|keep|receive|claim|pick up)\b/i.test(
-            sentence,
-          )
+          /\b(?:do not|don't|never)\s+(?:get|find|take|keep|receive|claim|pick up)\b|\bif you\s+(?:get|find|take|receive|claim|pick up)\b/i.test(sentence)
         ) {
           continue;
         }
         const reviewRequired =
           unknownGoldAmount ||
+          paragraphOptional ||
           /\b(?:may|if you wish|if you choose|if you decide|either|both)\b/i.test(sentence);
+        if (fromActionChart) {
+          const previousEvent = [...events]
+            .reverse()
+            .find(
+              (event) =>
+                event.paragraphIndex === paragraphIndex &&
+                event.itemId === mention.itemId &&
+                event.type === 'addItem',
+            );
+          if (previousEvent) {
+            previousEvent.actionChart = true;
+            previousEvent.sourceText = sourceText;
+            if (reviewRequired) {
+              previousEvent.optional = true;
+              previousEvent.reviewRequired = true;
+              previousEvent.confidence = 'review';
+            }
+            continue;
+          }
+        }
         events.push({
           type,
           itemId: mention.itemId,
-          ...(quantity !== undefined ? { quantity } : {}),
-          sourceText: sentence,
+          ...(unknownGoldAmount ? {} : { quantity }),
+          sourceText,
           paragraphIndex,
+          confidence: reviewRequired ? 'review' : 'high',
           reviewRequired,
-          ...( /\baction chart\b/i.test(paragraph) ? { actionChart: true } : {}),
+          ...(reviewRequired ? { optional: true } : {}),
+          ...(fromActionChart || /\baction chart\b/i.test(paragraph)
+            ? { actionChart: true }
+            : {}),
         });
       }
     }
@@ -707,7 +819,14 @@ function extractItemActions(paragraphs: string[]): {
   }
   const interactions: Interaction[] = [];
   for (const [index, group] of Array.from(grouped.values()).entries()) {
-    const sourceText = group[0].sourceText;
+    const sourceText = group
+      .map((event) => event.sourceText)
+      .sort((left, right) => {
+        const score = (text: string) =>
+          ( /\b(?:may|either|both|take|keep)\b/i.test(text) ? 2 : 0) +
+          ( /\baction chart\b/i.test(text) ? 1 : 0);
+        return score(right) - score(left) || right.length - left.length;
+      })[0];
     if (group.some((event) => event.itemId === 'random-backpack-item')) {
       interactions.push({
         id: `item-interaction-${index + 1}`,

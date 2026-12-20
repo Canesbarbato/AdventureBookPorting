@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "typecheck": "vue-tsc -b --noEmit",
     "test": "vitest run",
+    "test:parser-parity": "vitest run tests/python-browser-parity.test.ts",
     "test:watch": "vitest",
     "parse:book1": "python3 tools/parse_sourcebook.py sourceBook/flightfromthedark/lw/01fftd --output sourceBook/sourceJson/flight-from-the-dark.draft.json && python3 tools/normalize_adventure.py --input sourceBook/sourceJson/flight-from-the-dark.draft.json --output sourceBook/sourceJson/flight-from-the-dark.semantic.json",
     "parse:local": "python3 tools/parse_sourcebook.py",
