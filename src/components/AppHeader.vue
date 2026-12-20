@@ -6,10 +6,6 @@ const store = useGameStore();
 const route = useRoute();
 const router = useRouter();
 
-const emit = defineEmits<{
-  openPlan: [];
-}>();
-
 function goHome() {
   router.push({ name: 'home' });
 }
@@ -47,13 +43,6 @@ function goAccessibleHome() {
           @click="goCreator"
         >
           Creator
-        </button>
-        <button
-          type="button"
-          class="btn btn-sm btn-ghost"
-          @click="emit('openPlan')"
-        >
-          Plan
         </button>
         <button
           v-if="store.state && route.name !== 'adventure'"
