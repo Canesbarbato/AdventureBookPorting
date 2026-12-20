@@ -236,16 +236,12 @@ describe('browser source import', () => {
     const node = result.adventure.nodes['section-1'];
 
     expect(node.effects).toContainEqual({
-      type: 'addItem',
-      itemId: 'gold-crowns',
-      quantity: 5,
-      location: 'beltPouch',
+      type: 'addGold',
+      amount: 5,
     });
     expect(node.effects).toContainEqual({
-      type: 'removeItem',
-      itemId: 'gold-crowns',
-      quantity: 1,
-      location: 'beltPouch',
+      type: 'removeGold',
+      amount: 1,
     });
     const goldInteractions = node.interactions?.filter((interaction) =>
       interaction.options?.some((option) => option.id === 'take-gold-crowns'),
@@ -335,12 +331,12 @@ describe('browser source import', () => {
       'leave-gold-crowns',
     ]);
     expect(itemInteraction?.options?.map((option) => option.id)).toEqual([
-      'take-dagger',
       'take-spear',
+      'take-dagger',
       'leave-items',
     ]);
     expect(goldInteraction?.options?.[0].effects).toContainEqual(
-      expect.objectContaining({ type: 'addItem', itemId: 'gold-crowns', quantity: 6 }),
+      expect.objectContaining({ type: 'addGold', amount: 6 }),
     );
   });
 
@@ -421,6 +417,38 @@ describe('browser source import', () => {
 
     await saveLocalImport(adventure, []);
     expect(await getLocalImportAsset(adventure.id, image.path)).toBeUndefined();
+  });
+
+  it('extracts Action Chart item actions and keeps gold as currency effects', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'files',
+      files: [
+        sourceFile(
+          'sect1.htm',
+          '<html><body><div class="maintext"><h3>1</h3><p>You thank him, place the chain around your neck, and slip the Crystal Star 4 inside your shirt. (Remember to mark this on your Action Chart.)</p><p>You find 5 Gold Crowns.</p><p class="choice">Continue, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>',
+        ),
+        sourceFile(
+          'sect2.htm',
+          '<html><body><div class="maintext"><h3>2</h3><p>You lose 3 Gold Crowns.</p><p class="choice">If you do not have a sword, <a href="sect1.htm">turn to 1</a>.</p></div></body></html>',
+        ),
+      ],
+    });
+
+    const first = result.adventure.nodes['section-1'];
+    expect(first.effects).toEqual(expect.arrayContaining([
+      { type: 'addGold', amount: 5 },
+    ]));
+    expect(first.itemEvents).toEqual(expect.arrayContaining([
+      expect.objectContaining({ itemId: 'crystal-star-pendant', actionChart: true }),
+    ]));
+
+    const second = result.adventure.nodes['section-2'];
+    expect(second.effects).toEqual(expect.arrayContaining([
+      { type: 'removeGold', amount: 3 },
+    ]));
+    expect(second.choices[0].conditions).toEqual([
+      { type: 'lacksItem', itemId: 'sword' },
+    ]);
   });
 });
 

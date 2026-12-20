@@ -53,6 +53,7 @@ interface ItemEvent {
   type:
     | 'addItem'
     | 'addGold'
+    | 'removeGold'
     | 'removeItem'
     | 'consumeMeal'
     | 'consumePotion'
@@ -798,16 +799,13 @@ function semanticizeChoiceLabel(value: string): string {
 function choiceConditions(label: string): Pick<Choice, 'conditions'> {
   const conditions: Condition[] = [];
   const lower = label.toLowerCase();
-  const negative =
-    lower.includes('do not have') ||
-    lower.includes('do not possess') ||
-    lower.includes('without the');
-  const disciplineContext = [
+  const negative = /\b(?:do not|don't|do not possess|lack|without)\b/.test(lower);
+  const conditionSubject = /\b(?:if|when|unless)\s+you\s+(?:do not|don't|have|possess|carry|are carrying|lack|without)\b/i.test(label);
+  const disciplineContext = conditionSubject || [
     'use your kai discipline',
     'use the kai discipline',
     'possess the kai discipline',
     'have the kai discipline',
-    'if you have',
   ].some((phrase) => lower.includes(phrase));
   for (const [disciplineId, pattern] of DISCIPLINE_PATTERNS) {
     if (pattern.test(label) && (negative || disciplineContext)) {
@@ -822,10 +820,15 @@ function choiceConditions(label: string): Pick<Choice, 'conditions'> {
   if (gold && !negative) {
     conditions.push({ type: 'minimumGold', value: Number(gold[1]) });
   }
-  const item = /\bif you have\s+(?:a|an|the)?\s*([\w -]+?)(?:,|\.|$)/i.exec(label);
+  const item = /\b(?:if|when|unless)\s+you\s+(?:(?:do not|don't)\s+have|have|possess|carry|are carrying|lack|without)\s+(?:a|an|the)?\s*([\w -]+?)(?:,|\.|$)/i.exec(label);
   if (item && !gold) {
     const itemId = matchItemId(item[1]);
-    if (itemId) conditions.push({ type: negative ? 'lacksItem' : 'hasItem', itemId });
+    if (itemId) {
+      conditions.push({
+        type: negative ? 'lacksItem' : 'hasItem',
+        itemId,
+      });
+    }
   }
   return conditions.length ? { conditions } : {};
 }
@@ -884,7 +887,7 @@ function extractItemActions(paragraphs: string[]): {
         mention,
         itemSentence: sentence,
         sourceText: sentence,
-        fromActionChart: false,
+        fromActionChart: /\b(?:mark|remember to mark)\b[^.]{0,80}\baction chart\b/i.test(sentence),
       }));
       if (sentenceIndex > 0) {
         const previousSentence = sentences[sentenceIndex - 1];
@@ -948,10 +951,12 @@ function extractItemActions(paragraphs: string[]): {
         const explicitQuantity = quantityBefore(preceding);
         const quantity = explicitQuantity ?? 1;
         const detectedType = fromActionChart
-          ? 'addItem'
+          ? mention.itemId === 'gold-crowns'
+            ? 'addGold'
+            : 'addItem'
           : getItemEventType(mention.itemId, sentence);
         const unknownGoldAmount =
-          detectedType === 'addItem' &&
+          (detectedType === 'addItem' || detectedType === 'addGold') &&
           mention.itemId === 'gold-crowns' &&
           explicitQuantity === undefined &&
           /\bgold crowns\b/i.test(mention.text);
@@ -972,9 +977,9 @@ function extractItemActions(paragraphs: string[]): {
             .reverse()
             .find(
               (event) =>
-                event.paragraphIndex === paragraphIndex &&
+                event.paragraphIndex <= paragraphIndex &&
                 event.itemId === mention.itemId &&
-                event.type === 'addItem',
+                (event.type === 'addItem' || event.type === 'addGold'),
             );
           if (previousEvent) {
             previousEvent.actionChart = true;
@@ -1008,6 +1013,29 @@ function extractItemActions(paragraphs: string[]): {
       }
     }
   });
+
+  // A later optional Action Chart sentence can refer back to an item named in
+  // an earlier paragraph (for example: “You find 6 Gold Crowns. You may keep
+  // the Gold…”). Promote the earlier event into the same review interaction
+  // so it is not applied automatically before the player makes the choice.
+  for (const [eventIndex, event] of events.entries()) {
+    if (!event.reviewRequired || !event.actionChart || !event.itemId) continue;
+    const previousEvent = events
+      .slice(0, eventIndex)
+      .reverse()
+      .find(
+        (candidate) =>
+          candidate.itemId === event.itemId &&
+          (candidate.type === 'addItem' || candidate.type === 'addGold'),
+      );
+    if (previousEvent) {
+      previousEvent.reviewRequired = true;
+      previousEvent.optional = true;
+      previousEvent.confidence = 'review';
+      previousEvent.actionChart = true;
+      previousEvent.sourceText = event.sourceText;
+    }
+  }
 
   const grouped = new Map<number, ItemEvent[]>();
   for (const event of events.filter((item) => item.reviewRequired)) {
@@ -1073,7 +1101,7 @@ function extractItemActions(paragraphs: string[]): {
               .find(
                 (event) =>
                   event.itemId === 'gold-crowns' &&
-                  event.type === 'addItem' &&
+                  event.type === 'addGold' &&
                   (event.quantity ?? 0) > 1,
               ) ?? goldEvent
           : goldEvent;
@@ -1226,16 +1254,18 @@ function getItemEventType(itemId: string, sentence: string): ItemEvent['type'] |
     return 'consumePotion';
   }
   if (ITEM_REMOVE_RE.test(sentence) && !/\bgives you\b/i.test(sentence)) {
-    return 'removeItem';
+    return itemId === 'gold-crowns' ? 'removeGold' : 'removeItem';
   }
-  if (ITEM_ADD_RE.test(sentence)) return 'addItem';
+  if (ITEM_ADD_RE.test(sentence)) {
+    return itemId === 'gold-crowns' ? 'addGold' : 'addItem';
+  }
   return undefined;
 }
 
 function itemEventToEffect(event: ItemEvent): Effect {
-  if (event.type === 'addGold') {
+  if (event.type === 'addGold' || event.type === 'removeGold') {
     return {
-      type: 'addGold',
+      type: event.type,
       amount: event.quantity ?? null,
       ...(event.quantity === undefined
         ? { reviewRequired: true, sourceText: event.sourceText }
