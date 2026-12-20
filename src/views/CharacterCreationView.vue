@@ -683,9 +683,14 @@ function beginAdventure() {
   border: 1px solid #876c49;
   outline: 1px solid rgba(198, 155, 94, 0.3);
   outline-offset: -5px;
+  overflow: hidden;
   background:
     radial-gradient(ellipse at 50% 36%, rgba(201, 168, 119, 0.22), transparent 48%),
-    linear-gradient(145deg, #4b3b2b, #1d1915 65%);
+    linear-gradient(145deg, rgba(75, 59, 43, 0.78), rgba(29, 25, 21, 0.92) 65%),
+    url('/assets/ink/asset-sheet-cleaned.png');
+  background-size: auto, auto, 768px 512px;
+  background-position: center, center, -102px -18px;
+  background-repeat: no-repeat;
   color: #bca27b;
   font-family: var(--font-story);
   font-size: 0.75rem;
@@ -694,8 +699,9 @@ function beginAdventure() {
 }
 
 .portrait-placeholder-mark {
-  color: rgba(222, 189, 134, 0.62);
+  color: rgba(222, 189, 134, 0.78);
   font-size: 2rem;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.8);
 }
 
 .identity-field {
@@ -1027,7 +1033,19 @@ function beginAdventure() {
   font-weight: 900;
   letter-spacing: -0.05em;
   box-shadow: inset 0 0 0 3px rgba(92, 61, 34, 0.12);
+  background-image: url('/assets/ink/asset-sheet-cleaned.png');
+  background-size: 768px 512px;
+  background-repeat: no-repeat;
+  color: transparent;
+  text-shadow: none;
 }
+
+.discipline-card:nth-child(1) .discipline-mark { background-position: -391px -38px; }
+.discipline-card:nth-child(2) .discipline-mark { background-position: -468px -38px; }
+.discipline-card:nth-child(3) .discipline-mark { background-position: -550px -38px; }
+.discipline-card:nth-child(4) .discipline-mark { background-position: -391px -158px; }
+.discipline-card:nth-child(5) .discipline-mark { background-position: -468px -158px; }
+.discipline-card:nth-child(6) .discipline-mark { background-position: -550px -158px; }
 
 .discipline-copy {
   display: flex;
