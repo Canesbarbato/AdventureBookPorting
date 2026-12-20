@@ -442,6 +442,7 @@ export async function parseSourceBundle(
   const adventure: Adventure = {
     id: adventureId,
     title: metadata.title,
+    schemaVersion: 1,
     ruleProfileId: resolvedRuleProfileId,
     ...(metadata.subtitle ? { subtitle: metadata.subtitle } : {}),
     ...(metadata.author ? { author: metadata.author } : {}),

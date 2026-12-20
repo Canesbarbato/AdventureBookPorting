@@ -6,6 +6,8 @@ export interface AdventureValidationResult {
   warnings: string[];
 }
 
+export const CURRENT_ADVENTURE_SCHEMA_VERSION = 1 as const;
+
 export function validateAdventure(candidate: unknown): AdventureValidationResult {
   const errors: string[] = [];
   const warnings: string[] = [];
@@ -21,6 +23,31 @@ export function validateAdventure(candidate: unknown): AdventureValidationResult
   }
   if (!adv.title || typeof adv.title !== 'string') {
     errors.push('Missing required string field "title".');
+  }
+  if (adv.schemaVersion !== undefined && adv.schemaVersion !== CURRENT_ADVENTURE_SCHEMA_VERSION) {
+    errors.push(
+      `Unsupported adventure schemaVersion "${String(adv.schemaVersion)}". Expected ${CURRENT_ADVENTURE_SCHEMA_VERSION}.`,
+    );
+  } else if (adv.schemaVersion === undefined) {
+    warnings.push(
+      `Adventure has no schemaVersion; assuming legacy schema ${CURRENT_ADVENTURE_SCHEMA_VERSION}.`,
+    );
+  }
+  if (adv.version !== undefined && typeof adv.version !== 'string') {
+    errors.push('Field "version" must be a string when provided.');
+  }
+  for (const [field, value] of Object.entries({
+    series: adv.series,
+    author: adv.author,
+    subtitle: adv.subtitle,
+    sourceFormat: adv.sourceFormat,
+  })) {
+    if (value !== undefined && typeof value !== 'string') {
+      errors.push(`Field "${field}" must be a string when provided.`);
+    }
+  }
+  if (adv.bookNumber !== undefined && (!Number.isInteger(adv.bookNumber) || adv.bookNumber < 1)) {
+    errors.push('Field "bookNumber" must be a positive integer when provided.');
   }
   if (!adv.startingNode || typeof adv.startingNode !== 'string') {
     errors.push('Missing required string field "startingNode".');

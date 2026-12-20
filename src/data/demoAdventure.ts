@@ -4,6 +4,7 @@ import type { Adventure } from '@/types/game';
 export const DEMO_ADVENTURE: Adventure = {
   id: 'public-smoke-test',
   title: 'The Lantern at Dusk',
+  schemaVersion: 1,
   subtitle: 'Public Engine Smoke Test',
   version: '1.0.0',
   summary: 'A short synthetic adventure for checking the public deployment on mobile devices.',

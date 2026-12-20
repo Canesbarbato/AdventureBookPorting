@@ -327,6 +327,8 @@ export interface StoryNode {
 export interface Adventure {
   id: string;
   title: string;
+  /** Version of the interchange schema, independent from the adventure content version. */
+  schemaVersion?: 1;
   ruleProfileId?: RuleProfileId;
   series?: string;
   bookNumber?: number;

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://adventurebookporting.github.io/schema/adventure-v1.json",
+  "title": "AdventureBookPorting Adventure",
+  "description": "Versioned interchange format consumed by the browser game engine.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schemaVersion", "id", "title", "version", "summary", "startingNode", "nodes"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "author": { "type": "string" },
+    "series": { "type": "string" },
+    "bookNumber": { "type": "integer", "minimum": 1 },
+    "ruleProfileId": { "type": "string" },
+    "version": { "type": "string", "minLength": 1 },
+    "summary": { "type": "string" },
+    "estimatedMinutes": { "type": "number", "minimum": 0 },
+    "startingNode": { "type": "string", "minLength": 1 },
+    "sourceFormat": { "type": "string" },
+    "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/item" } },
+    "disciplines": { "type": "array", "items": { "$ref": "#/$defs/discipline" } },
+    "nodes": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/node" } }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "required": ["id", "title", "text", "choices"],
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "text": { "type": "array", "items": { "type": "string" } },
+        "illustrations": { "type": "array", "items": { "$ref": "#/$defs/illustration" } },
+        "choices": { "type": "array", "items": { "$ref": "#/$defs/choice" } },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "automaticEffects": { "type": "array", "items": { "$ref": "#/$defs/effect" } },
+        "interactions": { "type": "array", "items": { "type": "object" } },
+        "combat": { "type": "object" },
+        "diceCheck": { "type": "object" },
+        "numberedPuzzle": { "type": "object" },
+        "terminal": { "type": "boolean" },
+        "ending": { "enum": ["victory", "death"] },
+        "sourceReference": { "type": "string" }
+      }
+    },
+    "choice": {
+      "type": "object",
+      "required": ["id", "label", "target"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "target": { "type": "string" },
+        "conditions": { "type": "array", "items": { "type": "object" } },
+        "effects": { "type": "array", "items": { "$ref": "#/$defs/effect" } }
+      }
+    },
+    "effect": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string" } } },
+    "illustration": {
+      "type": "object",
+      "required": ["asset", "name", "category"],
+      "properties": {
+        "asset": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "contentName": { "type": "string" },
+        "alt": { "type": "string" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "name", "category", "carryingLocation"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "carryingLocation": { "type": "string" }
+      }
+    },
+    "discipline": {
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" }
+      }
+    }
+  }
+}
