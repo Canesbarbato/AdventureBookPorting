@@ -1,3 +1,11 @@
+@font-face {
+  font-family: 'Patrick Hand';
+  src: url('../assets/fonts/PatrickHand-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
 *,
 *::before,
 *::after {
@@ -84,7 +92,6 @@ textarea {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  filter: grayscale(1) contrast(1.12);
 }
 
 .app-shell::before {
@@ -95,7 +102,6 @@ textarea {
   height: 34rem;
   background: none;
   opacity: 0.075;
-  filter: grayscale(1) contrast(1.35);
   pointer-events: none;
   z-index: -1;
 }

@@ -1521,4 +1521,53 @@ function beginAdventure() {
   }
 }
 
+/* Pencil marks on paper, without illustrated placeholder backgrounds. */
+.creation-board {
+  background: repeating-linear-gradient(0deg, #f8f6f1 0, #f8f6f1 31px, #e5e3dc 32px);
+  border: 2px solid #444;
+  outline-color: #888;
+  box-shadow: 3px 4px 0 #777;
+  color: #242424;
+}
+
+.creation-heading,
+.identity-field,
+.discipline-card,
+.equipment-slot,
+.mode-card {
+  background: #f9f8f4;
+  border-color: #555;
+  color: #222;
+  box-shadow: 2px 2px 0 #aaa;
+}
+
+.heading-copy h1,
+.heading-kicker,
+.identity-field label,
+.section-heading h2,
+.section-heading p,
+.discipline-copy > span,
+.equipment-slot span:not(.equipment-mark) {
+  color: #292929;
+}
+
+.section-heading {
+  background: transparent;
+  border-color: #777;
+}
+
+.discipline-card.selected {
+  background: #deddd7;
+  border-color: #222;
+  box-shadow: 2px 2px 0 #666;
+}
+
+.attribute-card {
+  background: #292929;
+  border-color: #666;
+}
+
+.discipline-copy strong { font-size: 1rem; }
+.discipline-copy > span { font-size: 0.85rem; }
+
 </style>

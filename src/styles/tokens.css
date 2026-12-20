@@ -20,8 +20,8 @@
   --accent-emerald-bg: rgba(255, 255, 255, 0.16);
 
   /* Typography */
-  --font-story: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
-  --font-ui: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
+  --font-story: 'Patrick Hand', 'Segoe Print', cursive;
+  --font-ui: 'Patrick Hand', 'Segoe Print', cursive;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing & Radii */
