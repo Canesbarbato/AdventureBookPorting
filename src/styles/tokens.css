@@ -1,22 +1,23 @@
 :root {
-  /* Palette: dark leather, worn parchment, antique brass, crimson & sage */
-  --bg-canvas: #17120f;
-  --bg-surface: #211a14;
-  --bg-elevated: #302217;
-  --bg-interactive: #3a291b;
-  --border-subtle: #6d5132;
-  --border-accent: #b27b32;
+  color-scheme: dark;
+  /* Monochrome palette: ink, paper and high-contrast graphite */
+  --bg-canvas: #050505;
+  --bg-surface: #101010;
+  --bg-elevated: #1b1b1b;
+  --bg-interactive: #252525;
+  --border-subtle: #575757;
+  --border-accent: #bdbdbd;
 
-  --text-primary: #efe3c9;
-  --text-secondary: #c3b294;
-  --text-muted: #978568;
+  --text-primary: #f7f7f7;
+  --text-secondary: #d0d0d0;
+  --text-muted: #a8a8a8;
 
-  --accent-gold: #d69a45;
-  --accent-gold-hover: #f0bf6b;
-  --accent-crimson: #a83e3d;
-  --accent-crimson-bg: rgba(201, 74, 74, 0.14);
-  --accent-emerald: #78905b;
-  --accent-emerald-bg: rgba(120, 144, 91, 0.18);
+  --accent-gold: #ffffff;
+  --accent-gold-hover: #ffffff;
+  --accent-crimson: #ffffff;
+  --accent-crimson-bg: rgba(255, 255, 255, 0.14);
+  --accent-emerald: #ffffff;
+  --accent-emerald-bg: rgba(255, 255, 255, 0.16);
 
   /* Typography */
   --font-story: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
@@ -28,5 +29,5 @@
   --radius-md: 6px;
   --radius-lg: 8px;
   --touch-min: 48px;
-  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.38);
+  --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.72);
 }

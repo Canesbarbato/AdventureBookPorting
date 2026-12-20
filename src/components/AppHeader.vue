@@ -153,4 +153,31 @@ function goAccessibleHome() {
   align-items: center;
   gap: 0.4rem;
 }
+
+@media (max-width: 640px) {
+  .header-inner {
+    align-items: stretch;
+    padding: 0.55rem 0.75rem;
+  }
+
+  .brand-btn {
+    width: 100%;
+  }
+
+  .brand-title {
+    font-size: 0.94rem;
+  }
+
+  .header-nav {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .header-nav .btn {
+    min-width: 0;
+    padding-inline: 0.35rem;
+    font-size: 0.75rem;
+  }
+}
 </style>
