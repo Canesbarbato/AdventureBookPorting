@@ -265,9 +265,7 @@ function beginAdventure() {
         </header>
 
         <section class="identity-layout" aria-label="Character identity">
-          <div class="portrait-placeholder" aria-label="Character portrait artwork placeholder">
-            <span class="portrait-placeholder-mark" aria-hidden="true">✦</span>
-            <span>Portrait</span>
+          <div class="portrait-placeholder" role="img" aria-label="Hand-drawn portrait of a hooded adventurer">
           </div>
           <div class="identity-field">
             <label for="char-name">Character Name</label>
@@ -684,12 +682,9 @@ function beginAdventure() {
   outline: 1px solid rgba(198, 155, 94, 0.3);
   outline-offset: -5px;
   overflow: hidden;
-  background:
-    radial-gradient(ellipse at 50% 36%, rgba(201, 168, 119, 0.22), transparent 48%),
-    linear-gradient(145deg, rgba(75, 59, 43, 0.78), rgba(29, 25, 21, 0.92) 65%),
-    url('/assets/ink/asset-sheet-cleaned.png');
-  background-size: auto, auto, 768px 512px;
-  background-position: center, center, -102px -18px;
+  background-image: url('/assets/ink/original-drawings.jpg');
+  background-size: 896px auto;
+  background-position: -38px -70px;
   background-repeat: no-repeat;
   color: #bca27b;
   font-family: var(--font-story);
@@ -1033,19 +1028,20 @@ function beginAdventure() {
   font-weight: 900;
   letter-spacing: -0.05em;
   box-shadow: inset 0 0 0 3px rgba(92, 61, 34, 0.12);
-  background-image: url('/assets/ink/asset-sheet-cleaned.png');
-  background-size: 768px 512px;
-  background-repeat: no-repeat;
-  color: transparent;
-  text-shadow: none;
 }
 
-.discipline-card:nth-child(1) .discipline-mark { background-position: -391px -38px; }
-.discipline-card:nth-child(2) .discipline-mark { background-position: -468px -38px; }
-.discipline-card:nth-child(3) .discipline-mark { background-position: -550px -38px; }
-.discipline-card:nth-child(4) .discipline-mark { background-position: -391px -158px; }
-.discipline-card:nth-child(5) .discipline-mark { background-position: -468px -158px; }
-.discipline-card:nth-child(6) .discipline-mark { background-position: -550px -158px; }
+.discipline-card:nth-child(-n+6) .discipline-mark {
+  background-image: url('/assets/ink/original-drawings.jpg');
+  background-size: 544px auto;
+  background-repeat: no-repeat;
+  color: transparent;
+}
+.discipline-card:nth-child(1) .discipline-mark { background-position: -134px -39px; }
+.discipline-card:nth-child(2) .discipline-mark { background-position: -168px -39px; }
+.discipline-card:nth-child(3) .discipline-mark { background-position: -202px -39px; }
+.discipline-card:nth-child(4) .discipline-mark { background-position: -134px -78px; }
+.discipline-card:nth-child(5) .discipline-mark { background-position: -168px -78px; }
+.discipline-card:nth-child(6) .discipline-mark { background-position: -202px -78px; }
 
 .discipline-copy {
   display: flex;
@@ -1525,63 +1521,4 @@ function beginAdventure() {
   }
 }
 
-/* Prototype art layer: replace these files later without changing the layout. */
-.creation-board {
-  background-image:
-    linear-gradient(rgba(23, 20, 17, 0.7), rgba(23, 20, 17, 0.88)),
-    url('../assets/prototype/shared/content-panel.png');
-  background-position: center, center top;
-  background-size: auto, 100% auto;
-  background-repeat: repeat, no-repeat;
-}
-
-.creation-heading {
-  background-image: url('../assets/prototype/shared/header-ribbon-border.png');
-  background-position: center;
-  background-size: 100% 118%;
-}
-
-.portrait-placeholder {
-  background-image:
-    linear-gradient(rgba(18, 15, 13, 0.08), rgba(18, 15, 13, 0.08)),
-    url('../assets/prototype/play/character-plate.png');
-  background-position: center;
-  background-size: cover;
-}
-
-.random-table-draw {
-  background-image: url('../assets/prototype/play/random-table.png');
-  background-position: center;
-  background-size: 100% 100%;
-}
-
-.attribute-card,
-.discipline-card,
-.equipment-slot,
-.mode-card {
-  background-image: url('../assets/prototype/shared/selection-tile.png');
-  background-position: center;
-  background-size: 100% 100%;
-}
-
-.attribute-card {
-  background-image: url('../assets/prototype/shared/stat-plaque.png');
-}
-
-.equipment-slot {
-  background-image: url('../assets/prototype/shared/item-slot.png');
-}
-
-.mode-card {
-  background-image: url('../assets/prototype/shared/mode-panel-border.png');
-  background-position: center;
-  background-size: 100% 100%;
-}
-
-.begin-button,
-.roll-all-button {
-  background-image: url('../assets/prototype/shared/action-ribbon-border.png');
-  background-position: center;
-  background-size: 100% 118%;
-}
 </style>

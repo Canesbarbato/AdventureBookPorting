@@ -172,12 +172,6 @@ function toggleDebugMode() {
               :adventure-id="state.adventure.id"
             />
 
-            <div
-              v-if="!node.illustrations?.length"
-              class="adventure-art-plate"
-              aria-hidden="true"
-            />
-
             <section
               v-if="state.lastResolvedCheck"
               class="dice-outcome-card"
@@ -516,17 +510,6 @@ function toggleDebugMode() {
   background-image:
     repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
     linear-gradient(180deg, #d6bd93, #b99a6b);
-}
-
-.adventure-art-plate {
-  height: clamp(5rem, 19vw, 8rem);
-  margin: -0.15rem -0.15rem 0.15rem;
-  border: 2px solid #6f4b2d;
-  border-radius: 4px;
-  background:
-    linear-gradient(rgba(25, 21, 16, 0.04), rgba(25, 21, 16, 0.04)),
-    url('../assets/prototype/shared/content-panel.png') center top / 100% auto no-repeat;
-  box-shadow: inset 0 0 0 3px rgba(83, 49, 26, 0.15);
 }
 
 .story-page .story-prose {

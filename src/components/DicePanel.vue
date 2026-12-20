@@ -56,12 +56,7 @@ const emit = defineEmits<{
 
 <style scoped>
 .dice-panel {
-  background-image:
-    linear-gradient(rgba(25, 21, 16, 0.86), rgba(25, 21, 16, 0.94)),
-    url('../assets/prototype/play/random-table.png');
-  background-position: center, center top;
-  background-size: auto, 100% auto;
-  background-repeat: repeat, no-repeat;
+  background: var(--bg-surface);
 }
 
 .dice-controls {

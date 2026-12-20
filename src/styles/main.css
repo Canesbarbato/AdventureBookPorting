@@ -93,7 +93,7 @@ textarea {
   inset: 3.5rem -8rem auto auto;
   width: min(58rem, 92vw);
   height: 34rem;
-  background: url('/assets/ink/asset-sheet-cleaned.png') top right / contain no-repeat;
+  background: none;
   opacity: 0.075;
   filter: grayscale(1) contrast(1.35);
   pointer-events: none;

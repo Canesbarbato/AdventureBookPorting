@@ -122,12 +122,7 @@ const canUsePsiSurge = computed(
 <style scoped>
 .combat-panel {
   border-color: var(--accent-crimson);
-  background-image:
-    linear-gradient(rgba(25, 21, 16, 0.86), rgba(25, 21, 16, 0.94)),
-    url('../assets/prototype/play/combat-ratio-panel.png');
-  background-position: center, center top;
-  background-size: auto, 100% auto;
-  background-repeat: repeat, no-repeat;
+  background: var(--bg-surface);
 }
 
 .combatants-grid {
@@ -147,11 +142,6 @@ const canUsePsiSurge = computed(
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 0.75rem;
-  background-image:
-    linear-gradient(rgba(16, 13, 11, 0.82), rgba(16, 13, 11, 0.9)),
-    url('../assets/prototype/play/combatant-plate.png');
-  background-position: center, center;
-  background-size: auto, cover;
 }
 
 .enemy-card {
