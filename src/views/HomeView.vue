@@ -4,6 +4,11 @@ import { useRouter } from 'vue-router';
 import BrowserAdventureImporter from '@/components/BrowserAdventureImporter.vue';
 import SaveLoadModal from '@/components/SaveLoadModal.vue';
 import { BOOK1_DISCIPLINES } from '@/data/book1Rules';
+import {
+  MAGNAKAI_DISCIPLINES,
+  MAGNAKAI_ITEMS,
+  MAGNAKAI_WEAPONMASTERY_OPTIONS,
+} from '@/data/magnakaiRules';
 import { useGameStore } from '@/stores/gameStore';
 
 const store = useGameStore();
@@ -15,6 +20,8 @@ const importError = ref<string | null>(null);
 
 const selectedCompletedSaveId = ref<string>('');
 const selectedBonusDiscipline = ref<string>('');
+const selectedMagnakaiDisciplines = ref<string[]>([]);
+const selectedMagnakaiWeapons = ref<string[]>([]);
 
 const selectedCompletedSave = computed(
   () =>
@@ -28,6 +35,44 @@ const availableBonusDisciplines = computed(() => {
   const learned = new Set(selectedCompletedSave.value.character.disciplines);
   return BOOK1_DISCIPLINES.filter((d) => !learned.has(d.id));
 });
+
+const targetIsMagnakai = computed(
+  () => store.selectedAdventure?.ruleProfileId === 'lone-wolf-magnakai',
+);
+
+const isMagnakaiTransition = computed(
+  () =>
+    targetIsMagnakai.value &&
+    selectedCompletedSave.value?.character.ruleProfileId !== 'lone-wolf-magnakai',
+);
+
+const availableMagnakaiDisciplines = computed(() => {
+  if (!selectedCompletedSave.value) return MAGNAKAI_DISCIPLINES;
+  const learned = new Set(selectedCompletedSave.value.character.disciplines);
+  return MAGNAKAI_DISCIPLINES.filter((discipline) => !learned.has(discipline.id));
+});
+
+const magnakaiTransitionReady = computed(
+  () =>
+    selectedMagnakaiDisciplines.value.length === 3 &&
+    selectedMagnakaiWeapons.value.length === 3,
+);
+
+function toggleMagnakaiDiscipline(id: string): void {
+  selectedMagnakaiDisciplines.value = selectedMagnakaiDisciplines.value.includes(id)
+    ? selectedMagnakaiDisciplines.value.filter((item) => item !== id)
+    : selectedMagnakaiDisciplines.value.length < 3
+      ? [...selectedMagnakaiDisciplines.value, id]
+      : selectedMagnakaiDisciplines.value;
+}
+
+function toggleMagnakaiWeapon(id: string): void {
+  selectedMagnakaiWeapons.value = selectedMagnakaiWeapons.value.includes(id)
+    ? selectedMagnakaiWeapons.value.filter((item) => item !== id)
+    : selectedMagnakaiWeapons.value.length < 3
+      ? [...selectedMagnakaiWeapons.value, id]
+      : selectedMagnakaiWeapons.value;
+}
 
 function startNew() {
   if (!store.selectedAdventure) return;
@@ -51,6 +96,19 @@ function handleLoadSave(slotId: string) {
 
 function advanceCompletedHero() {
   if (!selectedCompletedSave.value || !store.selectedAdventure) return;
+  if (isMagnakaiTransition.value) {
+    if (!magnakaiTransitionReady.value) return;
+    store.continueWithCompletedCharacter(
+      selectedCompletedSave.value.slotId,
+      store.selectedAdventure.id,
+      undefined,
+      undefined,
+      selectedMagnakaiDisciplines.value,
+      selectedMagnakaiWeapons.value,
+    );
+    router.push({ name: 'adventure' });
+    return;
+  }
   const bonusId =
     selectedCompletedSave.value.character.progression.additionalDisciplinesAvailable > 0
       ? selectedBonusDiscipline.value || availableBonusDisciplines.value[0]?.id
@@ -168,8 +226,57 @@ async function handleAdventureFileUpload(event: Event) {
           </select>
         </div>
 
+        <div v-if="isMagnakaiTransition" class="magnakai-transition-options">
+          <div>
+            <label class="field-label">Choose 3 Magnakai Disciplines</label>
+            <div class="progression-check-grid">
+              <label
+                v-for="discipline in availableMagnakaiDisciplines"
+                :key="discipline.id"
+                class="progression-check"
+              >
+                <input
+                  type="checkbox"
+                  :checked="selectedMagnakaiDisciplines.includes(discipline.id)"
+                  :disabled="
+                    !selectedMagnakaiDisciplines.includes(discipline.id) &&
+                    selectedMagnakaiDisciplines.length >= 3
+                  "
+                  @change="toggleMagnakaiDiscipline(discipline.id)"
+                />
+                <span>{{ discipline.name }}</span>
+              </label>
+            </div>
+            <span class="small-text">{{ selectedMagnakaiDisciplines.length }}/3 selected</span>
+          </div>
+
+          <div>
+            <label class="field-label">Choose 3 Weaponmastery weapons</label>
+            <div class="progression-check-grid">
+              <label
+                v-for="weaponId in MAGNAKAI_WEAPONMASTERY_OPTIONS"
+                :key="weaponId"
+                class="progression-check"
+              >
+                <input
+                  type="checkbox"
+                  :checked="selectedMagnakaiWeapons.includes(weaponId)"
+                  :disabled="
+                    !selectedMagnakaiWeapons.includes(weaponId) &&
+                    selectedMagnakaiWeapons.length >= 3
+                  "
+                  @change="toggleMagnakaiWeapon(weaponId)"
+                />
+                <span>{{ MAGNAKAI_ITEMS[weaponId]?.name ?? weaponId }}</span>
+              </label>
+            </div>
+            <span class="small-text">{{ selectedMagnakaiWeapons.length }}/3 selected</span>
+          </div>
+        </div>
+
         <div
           v-if="
+            !isMagnakaiTransition &&
             selectedCompletedSave &&
             selectedCompletedSave.character.progression.additionalDisciplinesAvailable > 0
           "
@@ -194,7 +301,12 @@ async function handleAdventureFileUpload(event: Event) {
       </div>
 
       <div>
-        <button type="button" class="btn btn-primary" @click="advanceCompletedHero">
+        <button
+          type="button"
+          class="btn btn-primary"
+          :disabled="isMagnakaiTransition && !magnakaiTransitionReady"
+          @click="advanceCompletedHero"
+        >
           Embark on "{{ store.selectedAdventure.title }}" with {{ selectedCompletedSave?.character.name }}
         </button>
       </div>
@@ -301,6 +413,46 @@ async function handleAdventureFileUpload(event: Event) {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0.75rem;
+}
+
+.magnakai-transition-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border-accent);
+  border-radius: var(--radius-md);
+  background: rgba(32, 24, 18, 0.45);
+}
+
+.progression-check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.35rem;
+}
+
+.progression-check {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid rgba(212, 168, 79, 0.35);
+  border-radius: 4px;
+  background: rgba(212, 168, 79, 0.06);
+  cursor: pointer;
+}
+
+.progression-check:has(input:checked) {
+  border-color: var(--accent-gold);
+  background: rgba(212, 168, 79, 0.16);
+}
+
+@media (min-width: 640px) {
+  .magnakai-transition-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (min-width: 640px) {

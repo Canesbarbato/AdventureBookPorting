@@ -77,12 +77,20 @@ export class GameEngine {
 
   startAdventure(adventure: Adventure, character: Character): EngineState {
     const freshChar = cloneCharacter(character);
+    const previousProfileId = freshChar.ruleProfileId;
     const ruleProfile = getRuleProfile(
       adventure.ruleProfileId ?? character.ruleProfileId ?? 'lone-wolf-kai',
     );
     freshChar.ruleProfileId = ruleProfile.id;
     freshChar.status = 'alive';
     freshChar.deathTimestamp = undefined;
+    if (
+      ruleProfile.id === 'lone-wolf-magnakai' &&
+      previousProfileId !== 'lone-wolf-magnakai' &&
+      ruleProfile.settings.startingRank
+    ) {
+      freshChar.rank = ruleProfile.settings.startingRank;
+    }
 
     const initialState: EngineState = {
       adventure,
@@ -475,7 +483,7 @@ export class GameEngine {
     };
   }
 
-  fightCombatRound(state: EngineState): EngineState {
+  fightCombatRound(state: EngineState, usePsiSurge = false): EngineState {
     if (state.activeInteraction) {
       throw new Error('Resolve the active interaction before fighting.');
     }
@@ -483,7 +491,9 @@ export class GameEngine {
       throw new Error('No active combat encounter.');
     }
 
-    const resolution = resolveCombatRound(state.combat, state.character, this.dice);
+    const resolution = resolveCombatRound(state.combat, state.character, this.dice, {
+      usePsiSurge,
+    });
     const nextState: EngineState = {
       ...state,
       combat: resolution.combat,
@@ -521,7 +531,7 @@ export class GameEngine {
     return this.recordPreviousState(nextState, state);
   }
 
-  evadeCombat(state: EngineState): EngineState {
+  evadeCombat(state: EngineState, usePsiSurge = false): EngineState {
     if (state.activeInteraction) {
       throw new Error('Resolve the active interaction before evading.');
     }
@@ -529,7 +539,9 @@ export class GameEngine {
       throw new Error('Cannot evade from this combat right now.');
     }
 
-    const resolution = evadeCombatRound(state.combat!, state.character, this.dice);
+    const resolution = evadeCombatRound(state.combat!, state.character, this.dice, {
+      usePsiSurge,
+    });
     const nextState: EngineState = {
       ...state,
       combat: resolution.combat,
@@ -742,7 +754,7 @@ export class GameEngine {
         eventLog: [
           ...nextState.eventLog,
           mb.blockedByMindshield
-            ? 'Mindshield protected you from the enemy Mindblast!'
+            ? 'Mindshield or Psi-screen protected you from the enemy Mindblast!'
             : `Enemy Mindblast dealt ${mb.damageTaken} Endurance damage.`,
         ],
       };
@@ -864,7 +876,10 @@ export class GameEngine {
       node.combat ||
       node.ending === 'death' ||
       state.character.status !== 'alive' ||
-      !state.character.disciplines.includes('healing') ||
+      !(
+        state.character.disciplines.includes('healing') ||
+        state.character.disciplines.includes('magnakai-curing')
+      ) ||
       state.character.endurance.current >= state.character.endurance.maximum
     ) {
       return state;

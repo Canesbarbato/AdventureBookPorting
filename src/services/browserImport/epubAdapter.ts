@@ -47,6 +47,10 @@ export async function sourceBundleFromEpub(file: File): Promise<SourceBundle> {
     }
   }
 
+  const titlePath = Array.from(manifest.values()).find((path) =>
+    /^title\.html?$/i.test(path.split('/').at(-1) ?? ''),
+  );
+
   const readingOrder: string[] = [];
   for (const itemref of packageDocument.querySelectorAll('spine itemref')) {
     const idref = itemref.getAttribute('idref');
@@ -67,7 +71,7 @@ export async function sourceBundleFromEpub(file: File): Promise<SourceBundle> {
 
   for (const entry of entries) {
     const path = normalizeSourcePath(entry.unsafeOriginalName ?? entry.name);
-    if (!readingOrder.includes(path) && !isImagePath(path)) continue;
+    if (!readingOrder.includes(path) && path !== titlePath && !isImagePath(path)) continue;
     const pathKey = path.toLocaleLowerCase();
     if (paths.has(pathKey)) continue;
     paths.add(pathKey);

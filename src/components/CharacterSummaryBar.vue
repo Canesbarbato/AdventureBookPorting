@@ -2,6 +2,7 @@
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { BOOK1_DISCIPLINES } from '@/data/book1Rules';
+import { getRuleProfile } from '@/rules/profiles';
 import type { Character } from '@/types/game';
 
 const props = defineProps<{
@@ -19,6 +20,14 @@ const endurancePercent = computed(() => {
 });
 
 const isLowEndurance = computed(() => endurancePercent.value <= 30);
+
+const ruleProfile = computed(() => {
+  try {
+    return getRuleProfile(props.character.ruleProfileId ?? 'lone-wolf-kai');
+  } catch {
+    return getRuleProfile('lone-wolf-kai');
+  }
+});
 
 const resolvedDisciplines = computed(() =>
   props.character.disciplines.map((id) => {
@@ -39,6 +48,7 @@ const resolvedDisciplines = computed(() =>
         <div class="row-wrap">
           <strong class="char-name">{{ character.name }}</strong>
           <span class="badge">{{ character.rank }}</span>
+          <span class="badge badge-profile">{{ ruleProfile.name }}</span>
           <span
             class="badge"
             :class="character.gameMode === 'hard' ? 'badge-danger' : 'badge-gold'"
@@ -97,7 +107,9 @@ const resolvedDisciplines = computed(() =>
 
     <div v-if="expanded" class="summary-details">
       <div>
-        <div class="small-text" style="margin-bottom: 0.35rem">Kai Disciplines</div>
+        <div class="small-text" style="margin-bottom: 0.35rem">
+          {{ ruleProfile.name }} abilities
+        </div>
         <div class="row-wrap">
           <span
             v-for="disc in resolvedDisciplines"
@@ -142,6 +154,11 @@ const resolvedDisciplines = computed(() =>
 
 .char-name {
   font-size: 1.05rem;
+}
+
+.badge-profile {
+  border-color: rgba(208, 164, 92, 0.65);
+  color: var(--accent-gold);
 }
 
 .stat-pills {

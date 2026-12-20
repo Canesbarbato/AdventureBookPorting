@@ -13,6 +13,12 @@ export interface EffectiveCombatSkillResult {
   effectiveSkill: number;
   weaponSkillApplied: boolean;
   mindblastApplied: boolean;
+  magnakaiWeaponmasteryApplied: boolean;
+  psiSurgeApplied: boolean;
+}
+
+export interface CombatRoundOptions {
+  usePsiSurge?: boolean;
 }
 
 export interface CombatResolution {
@@ -24,10 +30,13 @@ export interface CombatResolution {
 export function computeEffectiveCombatSkill(
   character: Character,
   enemy: EnemyDefinition,
+  options: CombatRoundOptions = {},
 ): EffectiveCombatSkillResult {
   let effectiveSkill = character.combatSkill.current;
   let weaponSkillApplied = false;
   let mindblastApplied = false;
+  let magnakaiWeaponmasteryApplied = false;
+  let psiSurgeApplied = false;
 
   if (
     character.disciplines.includes('weaponskill') &&
@@ -38,16 +47,38 @@ export function computeEffectiveCombatSkill(
     weaponSkillApplied = true;
   }
 
+  if (
+    character.disciplines.includes('magnakai-weaponmastery') &&
+    character.weaponMastery &&
+    character.weaponMastery.weaponIds.some((weaponId) => character.inventory.weapons.includes(weaponId))
+  ) {
+    effectiveSkill += character.weaponMastery.bonus;
+    magnakaiWeaponmasteryApplied = true;
+  }
+
   const enemyImmuneToMindblast = enemy.immunities?.includes('mindblast') ?? false;
   if (character.disciplines.includes('mindblast') && !enemyImmuneToMindblast) {
     effectiveSkill += 2;
     mindblastApplied = true;
   }
 
+  const enemyImmuneToPsiSurge = enemy.immunities?.includes('psi-surge') ?? false;
+  if (
+    options.usePsiSurge &&
+    character.disciplines.includes('magnakai-psi-surge') &&
+    character.endurance.current > 6 &&
+    !enemyImmuneToPsiSurge
+  ) {
+    effectiveSkill += 4;
+    psiSurgeApplied = true;
+  }
+
   return {
     effectiveSkill,
     weaponSkillApplied,
     mindblastApplied,
+    magnakaiWeaponmasteryApplied,
+    psiSurgeApplied,
   };
 }
 
@@ -55,7 +86,7 @@ export function initCombatState(
   encounter: CombatEncounter,
   character: Character,
 ): CombatState {
-  const { effectiveSkill, weaponSkillApplied, mindblastApplied } =
+  const { effectiveSkill, weaponSkillApplied, mindblastApplied, magnakaiWeaponmasteryApplied, psiSurgeApplied } =
     computeEffectiveCombatSkill(character, encounter.enemy);
   const combatRatio = effectiveSkill - encounter.enemy.combatSkill;
 
@@ -75,6 +106,8 @@ export function initCombatState(
     combatRatio,
     weaponSkillApplied,
     mindblastApplied,
+    magnakaiWeaponmasteryApplied,
+    psiSurgeApplied,
   };
 }
 
@@ -89,15 +122,20 @@ export function resolveCombatRound(
   combat: CombatState,
   character: Character,
   dice: DiceService,
+  options: CombatRoundOptions = {},
 ): CombatResolution {
   if (combat.status !== 'active') {
     throw new Error('Cannot resolve a combat round when combat is not active.');
   }
 
   const nextChar = cloneCharacter(character);
-  const { effectiveSkill, weaponSkillApplied, mindblastApplied } =
-    computeEffectiveCombatSkill(nextChar, combat.enemy);
+  const { effectiveSkill, weaponSkillApplied, mindblastApplied, magnakaiWeaponmasteryApplied, psiSurgeApplied } =
+    computeEffectiveCombatSkill(nextChar, combat.enemy, options);
   const combatRatio = effectiveSkill - combat.enemy.combatSkill;
+
+  if (psiSurgeApplied) {
+    nextChar.endurance.current = Math.max(0, nextChar.endurance.current - 2);
+  }
 
   const nextRound = combat.round + 1;
   const roll = dice.rollRandomTable(0, 9, `Combat Round ${nextRound} vs ${combat.enemy.name}`);
@@ -146,6 +184,8 @@ export function resolveCombatRound(
       combatRatio,
       weaponSkillApplied,
       mindblastApplied,
+      magnakaiWeaponmasteryApplied,
+      psiSurgeApplied,
       playerEndurance: nextPlayerEndurance,
       enemyEndurance: nextEnemyEndurance,
       status: nextStatus,
@@ -165,15 +205,20 @@ export function evadeCombatRound(
   combat: CombatState,
   character: Character,
   dice: DiceService,
+  options: CombatRoundOptions = {},
 ): CombatResolution {
   if (!canEvadeCombat(combat)) {
     throw new Error('Evasion is not permitted right now.');
   }
 
   const nextChar = cloneCharacter(character);
-  const { effectiveSkill, weaponSkillApplied, mindblastApplied } =
-    computeEffectiveCombatSkill(nextChar, combat.enemy);
+  const { effectiveSkill, weaponSkillApplied, mindblastApplied, magnakaiWeaponmasteryApplied, psiSurgeApplied } =
+    computeEffectiveCombatSkill(nextChar, combat.enemy, options);
   const combatRatio = effectiveSkill - combat.enemy.combatSkill;
+
+  if (psiSurgeApplied) {
+    nextChar.endurance.current = Math.max(0, nextChar.endurance.current - 2);
+  }
 
   const nextRound = combat.round + 1;
   const roll = dice.rollRandomTable(0, 9, `Evasion Round ${nextRound} vs ${combat.enemy.name}`);
@@ -215,6 +260,8 @@ export function evadeCombatRound(
       combatRatio,
       weaponSkillApplied,
       mindblastApplied,
+      magnakaiWeaponmasteryApplied,
+      psiSurgeApplied,
       playerEndurance: nextPlayerEndurance,
       status: nextStatus,
       history: [...combat.history, roundRecord],
@@ -229,7 +276,10 @@ export function applyEnemyMindblast(
   damage: number,
 ): { character: Character; damageTaken: number; blockedByMindshield: boolean } {
   const nextChar = cloneCharacter(character);
-  if (nextChar.disciplines.includes('mindshield')) {
+  if (
+    nextChar.disciplines.includes('mindshield') ||
+    nextChar.disciplines.includes('magnakai-psi-screen')
+  ) {
     return {
       character: nextChar,
       damageTaken: 0,

@@ -4,7 +4,10 @@ import {
   fetchDevSourceAdventures,
   loadStoredCustomAdventures,
 } from '@/data/adventures';
-import { prepareCharacterForNextAdventure } from '@/engine/characterCreation';
+import {
+  prepareCharacterForMagnakaiAdventure,
+  prepareCharacterForNextAdventure,
+} from '@/engine/characterCreation';
 import {
   GameEngine,
   type EvaluatedChoice,
@@ -227,16 +230,28 @@ export const useGameStore = defineStore('game', () => {
     targetAdventureId: string,
     bonusDisciplineId?: string,
     weaponSkillWeaponId?: string,
+    magnakaiDisciplineIds: string[] = [],
+    magnakaiWeaponIds: string[] = [],
   ): void {
     const save = storage.getSave(saveId);
     if (!save || save.character.status !== 'completed') {
       throw new Error('Completed character save not found.');
     }
-    const nextChar = prepareCharacterForNextAdventure(
-      save.character,
-      bonusDisciplineId,
-      weaponSkillWeaponId,
-    );
+    const targetAdventure = adventures.value.find((item) => item.id === targetAdventureId);
+    const nextChar =
+      targetAdventure?.ruleProfileId === 'lone-wolf-magnakai' &&
+      magnakaiDisciplineIds.length > 0
+        ? prepareCharacterForMagnakaiAdventure(
+            save.character,
+            magnakaiDisciplineIds,
+            magnakaiWeaponIds,
+          )
+        : prepareCharacterForNextAdventure(
+            save.character,
+            bonusDisciplineId,
+            weaponSkillWeaponId,
+            targetAdventure?.ruleProfileId,
+          );
     startNewAdventure(targetAdventureId, nextChar);
   }
 
@@ -333,10 +348,10 @@ export const useGameStore = defineStore('game', () => {
     return roll;
   }
 
-  function fightRound(): void {
+  function fightRound(usePsiSurge = false): void {
     if (!state.value) return;
     errorMessage.value = null;
-    state.value = engine.fightCombatRound(state.value);
+    state.value = engine.fightCombatRound(state.value, usePsiSurge);
     diceHistory.value = [...dice.getHistory()];
     persistAutoProgress();
   }

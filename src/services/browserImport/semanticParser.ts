@@ -7,9 +7,12 @@ import type {
   IllustrationMetadata,
   Interaction,
   InteractionOption,
+  NumberedPuzzle,
+  NumberedPuzzleOutcome,
   StoryNode,
 } from '@/types/game';
 import type { SourceBundle, SourceFile } from './sourceBundle';
+import { ruleProfileForBook } from '@/rules/profiles';
 import type { RuleProfileId } from '@/rules/types';
 
 export interface ImportDiagnostic {
@@ -218,9 +221,11 @@ export async function parseSourceBundle(
   );
   const usedAssets = new Map<string, ImportedAsset>();
   const nodes: Record<string, StoryNode> = {};
+  const numberedPuzzles = extractNumberedPuzzles(bundle);
 
   for (const parsed of parsedDocuments) {
     const narrative: string[] = [];
+    const puzzlePrompts: string[] = [];
     const choices: Choice[] = [];
     const parsedChoices: ParsedChoice[] = [];
     const combats: Array<{ name: string; combatSkill: number; endurance: number }> = [];
@@ -230,6 +235,14 @@ export async function parseSourceBundle(
       const text = cleanText(paragraph.textContent ?? '');
       if (!text) continue;
       const className = paragraph.getAttribute('class') ?? '';
+      if (
+        className.split(/\s+/).includes('puzzle') ||
+        /\bturn\s+to\s+the\s+entry\b/i.test(text)
+      ) {
+        puzzlePrompts.push(text);
+        narrative.push(text);
+        continue;
+      }
       const combat = COMBAT_RE.exec(text);
       if (combat || /\bcombat\s*skill\b/i.test(className)) {
         if (combat) {
@@ -338,6 +351,7 @@ export async function parseSourceBundle(
       : undefined;
 
     const prose = narrative.join(' ');
+    const mindblastImmune = /immune\s+to\s+mindblast/i.test(prose);
     const terminal = choices.length === 0 && !diceCheck;
     const ending = terminal
       ? parsed.nodeId === 'section-350' ||
@@ -346,6 +360,16 @@ export async function parseSourceBundle(
         : 'death'
       : undefined;
     const fullChoices = isDiceCheck ? [] : choices;
+    const mappedPuzzle = numberedPuzzles.get(parsed.nodeId);
+    const numberedPuzzle = puzzlePrompts.length > 0
+      ? {
+          ...(mappedPuzzle ?? {
+            inputType: 'sectionNumber' as const,
+            retryAllowed: false,
+          }),
+          prompt: puzzlePrompts.join(' '),
+        }
+      : mappedPuzzle;
     const node: StoryNode = {
       id: parsed.nodeId,
       title: `Section ${parsed.sectionId}`,
@@ -362,6 +386,7 @@ export async function parseSourceBundle(
       sourceReference: parsed.sectionId,
       ...(ending ? { ending } : {}),
       ...(diceCheck ? { diceCheck } : {}),
+      ...(numberedPuzzle ? { numberedPuzzle } : {}),
     };
 
     if (combats.length > 0) {
@@ -376,15 +401,16 @@ export async function parseSourceBundle(
       }
       const victoryChoice = choices.find((choice) => !/\bevade\b/i.test(choice.label));
       const evasionChoice = choices.find((choice) => /\bevade\b/i.test(choice.label));
-      if (victoryChoice) {
+      if (victoryChoice || choices.length > 0) {
         node.combat = {
           enemy: {
             id: `enemy-section-${parsed.sectionId}-1`,
             name: primary.name,
             combatSkill: primary.combatSkill,
             endurance: primary.endurance,
+            ...(mindblastImmune ? { immunities: ['mindblast'] } : {}),
           },
-          victoryTarget: victoryChoice.target,
+          victoryTarget: victoryChoice?.target ?? choices[0].target,
           evasionAllowed: Boolean(evasionChoice),
           ...(evasionChoice ? { evasionTarget: evasionChoice.target } : {}),
         };
@@ -409,20 +435,18 @@ export async function parseSourceBundle(
     nodes[node.id] = node;
   }
 
-  const firstHtml = parsedDocuments[0].document;
-  const metadataTitle =
-    [
-      cleanText(firstHtml.querySelector('header h1')?.textContent ?? ''),
-      cleanText(firstHtml.querySelector('title')?.textContent ?? ''),
-      cleanText(firstHtml.querySelector('h1')?.textContent ?? ''),
-    ].find((candidate) => candidate && !/^\d+$/.test(candidate)) ??
-    'Imported Gamebook Adventure';
-  const adventureId = slugify(metadataTitle) || 'imported-adventure';
-  const resolvedRuleProfileId = ruleProfileId ?? inferRuleProfileId(bundle, metadataTitle);
+  const metadata = extractAdventureMetadata(bundle, parsedDocuments[0].document);
+  const adventureId = slugify(metadata.title) || 'imported-adventure';
+  const resolvedRuleProfileId =
+    ruleProfileId ?? ruleProfileForBook(metadata.series, metadata.bookNumber);
   const adventure: Adventure = {
     id: adventureId,
-    title: metadataTitle,
+    title: metadata.title,
     ruleProfileId: resolvedRuleProfileId,
+    ...(metadata.subtitle ? { subtitle: metadata.subtitle } : {}),
+    ...(metadata.author ? { author: metadata.author } : {}),
+    ...(metadata.series ? { series: metadata.series } : {}),
+    ...(metadata.bookNumber !== undefined ? { bookNumber: metadata.bookNumber } : {}),
     version: '1.0.0-imported',
     summary: `Locally imported adventure (${Object.keys(nodes).length} sections).`,
     estimatedMinutes: Math.max(5, Object.keys(nodes).length * 2),
@@ -438,15 +462,154 @@ export async function parseSourceBundle(
   };
 }
 
-function inferRuleProfileId(bundle: SourceBundle, title: string): RuleProfileId {
-  const source = `${title} ${bundle.files.map((file) => file.path).join(' ')}`.toLowerCase();
-  if (/grey star|grey-star|\/gs\//.test(source)) return 'grey-star';
-  if (/freeway warrior|freeway-warrior|\/fw\//.test(source)) return 'freeway-warrior';
-  const bookNumber = Number(source.match(/(?:^|\/)0?(\d{1,2})[a-z][a-z0-9_-]*(?:\/|$)/)?.[1] ?? 1);
-  if (bookNumber <= 5) return 'lone-wolf-kai';
-  if (bookNumber <= 12) return 'lone-wolf-magnakai';
-  if (bookNumber <= 20) return 'lone-wolf-grand-master';
-  return 'lone-wolf-new-order';
+interface AdventureMetadata {
+  title: string;
+  author?: string;
+  series?: string;
+  bookNumber?: number;
+  subtitle?: string;
+}
+
+function extractAdventureMetadata(
+  bundle: SourceBundle,
+  fallbackDocument: ParsedDocument['document'],
+): AdventureMetadata {
+  const titleFile = bundle.files.find((file) => /^title\.html?$/i.test(basename(file.path)));
+  const document = titleFile
+    ? new DOMParser().parseFromString(new TextDecoder().decode(titleFile.data), 'text/html')
+    : fallbackDocument;
+  const title =
+    [
+      cleanText(document.querySelector('header h1')?.textContent ?? ''),
+      cleanText(document.querySelector('h1')?.textContent ?? ''),
+      cleanText(document.querySelector('title')?.textContent ?? ''),
+    ]
+      .map((candidate) => candidate.replace(/\s*:\s*Title Page\s*$/i, '').trim())
+      .find((candidate) => candidate && !/^\d+$/.test(candidate)) ??
+    'Imported Gamebook Adventure';
+  const author =
+    cleanText(document.querySelector('header h2')?.textContent ?? '') ||
+    cleanText(document.querySelector('h2')?.textContent ?? '') ||
+    undefined;
+  const source = bundle.files.map((file) => file.path).join(' ').toLowerCase();
+  const series = /grey star|grey-star|(?:^|\/)gs(?:\/|\b)/.test(source)
+    ? 'grey-star'
+    : /freeway warrior|freeway-warrior|(?:^|\/)fw(?:\/|\b)/.test(source)
+      ? 'freeway-warrior'
+      : /lone wolf|lone-wolf|(?:^|\/)lw(?:\/|\b)/.test(source)
+        ? 'lone-wolf'
+        : undefined;
+  const bookNumber = findBookNumber(bundle);
+  const resolvedSeries = series ?? (bookNumber !== undefined ? 'lone-wolf' : undefined);
+  return {
+    title,
+    ...(author ? { author } : {}),
+    ...(resolvedSeries ? { series: resolvedSeries } : {}),
+    ...(bookNumber !== undefined ? { bookNumber } : {}),
+    ...(resolvedSeries && bookNumber !== undefined
+      ? {
+          subtitle: `${resolvedSeries
+            .replace(/-/g, ' ')
+            .replace(/\b\w/g, (letter) => letter.toUpperCase())} Book ${bookNumber} — Browser Imported Edition`,
+        }
+      : {}),
+  };
+}
+
+function findBookNumber(bundle: SourceBundle): number | undefined {
+  for (const file of bundle.files) {
+    for (const part of file.path.toLowerCase().split('/')) {
+      const match = /^(\d{1,2})[a-z][a-z0-9_-]*$/.exec(part.replace(/\.[^.]+$/, ''));
+      if (match) return Number(match[1]);
+    }
+  }
+  return undefined;
+}
+
+function extractNumberedPuzzles(bundle: SourceBundle): Map<string, NumberedPuzzle> {
+  const puzzles = new Map<string, NumberedPuzzle>();
+  const footnoteFiles = bundle.files.filter((file) => /^footnotz\.html?$/i.test(basename(file.path)));
+  const parser = new DOMParser();
+  const puzzleSources = new Map<string, string>();
+
+  for (const file of bundle.files) {
+    const sectionMatch = SECTION_FILE_RE.exec(basename(file.path));
+    if (!sectionMatch) continue;
+    const document = parser.parseFromString(new TextDecoder().decode(file.data), 'text/html');
+    const main = document.querySelector('.maintext.table-responsive') ?? document.querySelector('.maintext');
+    if (!main) continue;
+    const puzzleText = (Array.from(main.querySelectorAll('p')) as Element[])
+      .filter((paragraph) => {
+        const text = cleanText(paragraph.textContent ?? '');
+        return (paragraph.getAttribute('class') ?? '').split(/\s+/).includes('puzzle') ||
+          /\bturn\s+to\s+the\s+entry\b/i.test(text);
+      })
+      .map((paragraph) => cleanText(paragraph.textContent ?? ''))
+      .join(' ');
+    if (puzzleText) {
+      puzzleSources.set(`section-${normalizeSectionId(sectionMatch[1])}`, cleanText(main.textContent ?? ''));
+    }
+  }
+
+  for (const file of footnoteFiles) {
+    const document = parser.parseFromString(new TextDecoder().decode(file.data), 'text/html');
+    for (const paragraph of document.querySelectorAll('p')) {
+      const source = cleanText(paragraph.textContent ?? '');
+      if (!/\b(?:correct answer|correspond(?:ing|s) to|correct section|correct combination|partial(?:ly)? correct)\b/i.test(source)) continue;
+      const sectionLinks = (Array.from(paragraph.querySelectorAll('a[href]')) as Element[])
+        .map((anchor) => sectionReference(anchor.getAttribute('href') ?? '', anchor.textContent ?? ''))
+        .filter((section): section is string => Boolean(section));
+      const uniqueSections = [...new Set(sectionLinks)];
+      if (uniqueSections.length === 0) continue;
+      if (
+        uniqueSections.length === 1 &&
+        /\bsection corresponding to the correct (?:answer|code)\b/i.test(source)
+      ) continue;
+      const answerTarget = `section-${uniqueSections[0]}`;
+      const sourceNodeId = uniqueSections.length > 1
+        ? `section-${uniqueSections.at(-1)!}`
+        : findPuzzleSource(source, puzzleSources);
+      if (!sourceNodeId) continue;
+      const retryAllowed = /\b(?:wrong|come back|again|reconsider|repeat|until)\b/i.test(source);
+      const partial = /\bpartial(?:ly)?\s+correct\b/i.test(source);
+      const outcome: NumberedPuzzleOutcome = {
+        target: answerTarget,
+        label: source,
+        ...(partial ? {} : { correct: true }),
+      };
+      const existing = puzzles.get(sourceNodeId);
+      const outcomes = existing?.outcomes ?? [];
+      if (!outcomes.some((item) => item.target === outcome.target)) outcomes.push(outcome);
+      puzzles.set(sourceNodeId, {
+        prompt: existing?.prompt ?? 'Enter the section number that solves the puzzle',
+        inputType: 'sectionNumber',
+        retryAllowed: existing?.retryAllowed || retryAllowed || partial,
+        ...(existing?.invalidTarget || retryAllowed || partial ? { invalidTarget: sourceNodeId } : {}),
+        ...(outcomes.find((item) => item.correct)?.target
+          ? { correctTarget: outcomes.find((item) => item.correct)!.target }
+          : {}),
+        outcomes,
+        sourceText: existing?.sourceText ? `${existing.sourceText} ${source}` : source,
+      });
+    }
+  }
+  return puzzles;
+}
+
+function findPuzzleSource(
+  footnoteText: string,
+  puzzleSources: Map<string, string>,
+): string | undefined {
+  const stopWords = new Set(['this', 'section', 'correct', 'answer', 'the', 'for', 'to', 'a', 'an', 'is', 'will', 'have', 'with', 'from', 'that', 'you', 'your']);
+  const tokens = (footnoteText.toLowerCase().match(/[a-z]+/g) ?? [])
+    .filter((token) => token.length >= 4 && !stopWords.has(token));
+  let best: { nodeId: string; score: number } | undefined;
+  for (const [nodeId, puzzleText] of puzzleSources) {
+    const candidate = puzzleText.toLowerCase();
+    const score = tokens.reduce((total, token) => total + (candidate.includes(token) ? 1 : 0), 0);
+    if (!best || score > best.score) best = { nodeId, score };
+  }
+  return best && best.score > 0 ? best.nodeId : undefined;
 }
 
 function orderedHtmlFiles(bundle: SourceBundle): SourceFile[] {
@@ -638,8 +801,15 @@ function choiceConditions(label: string): Pick<Choice, 'conditions'> {
     lower.includes('do not have') ||
     lower.includes('do not possess') ||
     lower.includes('without the');
+  const disciplineContext = [
+    'use your kai discipline',
+    'use the kai discipline',
+    'possess the kai discipline',
+    'have the kai discipline',
+    'if you have',
+  ].some((phrase) => lower.includes(phrase));
   for (const [disciplineId, pattern] of DISCIPLINE_PATTERNS) {
-    if (pattern.test(label) && /\bkai discipline\b/i.test(label)) {
+    if (pattern.test(label) && (negative || disciplineContext)) {
       conditions.push({
         type: negative ? 'lacksDiscipline' : 'hasDiscipline',
         disciplineId,

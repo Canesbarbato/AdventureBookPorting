@@ -9,8 +9,8 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  fightRound: [];
-  evade: [];
+  fightRound: [usePsiSurge?: boolean];
+  evade: [usePsiSurge?: boolean];
 }>();
 
 const enemyPercent = computed(() => {
@@ -19,6 +19,12 @@ const enemyPercent = computed(() => {
 });
 
 const evadeAllowed = computed(() => canEvadeCombat(props.combat));
+const canUsePsiSurge = computed(
+  () =>
+    props.character.disciplines.includes('magnakai-psi-surge') &&
+    props.character.endurance.current > 6 &&
+    !props.combat.enemy.immunities?.includes('psi-surge'),
+);
 </script>
 
 <template>
@@ -30,7 +36,7 @@ const evadeAllowed = computed(() => canEvadeCombat(props.combat));
 
     <div class="combatants-grid">
       <div class="combatant-card">
-        <div class="small-text">Kai Initiate</div>
+        <div class="small-text">{{ character.rank }}</div>
         <strong>{{ character.name }}</strong>
         <div class="row-wrap" style="margin-top: 0.35rem">
           <span class="badge">CS {{ character.combatSkill.current }}</span>
@@ -44,6 +50,12 @@ const evadeAllowed = computed(() => canEvadeCombat(props.combat));
           </span>
           <span v-if="combat.mindblastApplied" class="badge badge-gold">
             Mindblast +2
+          </span>
+          <span v-if="combat.magnakaiWeaponmasteryApplied" class="badge badge-gold">
+            Weaponmastery +3
+          </span>
+          <span v-if="combat.psiSurgeApplied" class="badge badge-gold">
+            Psi-surge +4 / −2 END
           </span>
         </div>
       </div>
@@ -72,8 +84,16 @@ const evadeAllowed = computed(() => canEvadeCombat(props.combat));
     </div>
 
     <div class="combat-actions">
-      <button type="button" class="btn btn-primary btn-block" @click="emit('fightRound')">
+      <button type="button" class="btn btn-primary btn-block" @click="emit('fightRound', false)">
         Fight Combat Round
+      </button>
+      <button
+        v-if="canUsePsiSurge"
+        type="button"
+        class="btn btn-block psi-surge-button"
+        @click="emit('fightRound', true)"
+      >
+        Use Psi-surge (+4 CS, −2 END)
       </button>
       <button
         v-if="combat.evasionAllowed"
@@ -81,7 +101,7 @@ const evadeAllowed = computed(() => canEvadeCombat(props.combat));
         class="btn btn-danger btn-block"
         :disabled="!evadeAllowed"
         title="Resolve round taking player damage only, ignore enemy damage, and leave combat"
-        @click="emit('evade')"
+        @click="emit('evade', false)"
       >
         {{
           evadeAllowed
@@ -151,6 +171,12 @@ const evadeAllowed = computed(() => canEvadeCombat(props.combat));
   display: flex;
   flex-direction: column;
   gap: 0.55rem;
+}
+
+.psi-surge-button {
+  border-color: rgba(130, 176, 214, 0.8);
+  color: #b9dcf5;
+  background: rgba(32, 75, 105, 0.5);
 }
 
 @media (min-width: 600px) {

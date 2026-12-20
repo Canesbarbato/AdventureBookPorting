@@ -1,26 +1,26 @@
 :root {
   /* Palette: dark leather, worn parchment, antique brass, crimson & sage */
-  --bg-canvas: #100d0b;
-  --bg-surface: #191510;
-  --bg-elevated: #241d15;
-  --bg-interactive: #30251a;
-  --border-subtle: #51412f;
-  --border-accent: #8c6d32;
+  --bg-canvas: #17120f;
+  --bg-surface: #211a14;
+  --bg-elevated: #302217;
+  --bg-interactive: #3a291b;
+  --border-subtle: #6d5132;
+  --border-accent: #b27b32;
 
   --text-primary: #efe3c9;
   --text-secondary: #c3b294;
   --text-muted: #978568;
 
-  --accent-gold: #d4a84f;
-  --accent-gold-hover: #e5bc67;
-  --accent-crimson: #c94a4a;
+  --accent-gold: #d69a45;
+  --accent-gold-hover: #f0bf6b;
+  --accent-crimson: #a83e3d;
   --accent-crimson-bg: rgba(201, 74, 74, 0.14);
   --accent-emerald: #78905b;
   --accent-emerald-bg: rgba(120, 144, 91, 0.18);
 
   /* Typography */
   --font-story: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
-  --font-ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-ui: 'Georgia', 'Palatino Linotype', 'Book Antiqua', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Spacing & Radii */

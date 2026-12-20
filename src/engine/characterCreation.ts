@@ -7,6 +7,7 @@ import {
   WEAPONSKILL_TABLE,
 } from '@/data/book1Rules';
 import { addItemToCharacter, cloneCharacter } from '@/engine/inventory';
+import { getNextMagnakaiRank, MAGNAKAI_DISCIPLINES } from '@/data/magnakaiRules';
 import { getRuleProfile } from '@/rules/profiles';
 import { DiceService } from '@/services/dice';
 import type { Character, GameMode, ItemDefinition } from '@/types/game';
@@ -200,7 +201,10 @@ export function completeAdventureForCharacter(
     next.progression.completedAdventures.push(adventureId);
     next.progression.additionalDisciplinesAvailable += 1;
   }
-  const newRank = getNextRank(next.rank, next.progression.completedAdventures.length);
+  const isMagnakai = next.ruleProfileId === 'lone-wolf-magnakai';
+  const newRank = isMagnakai
+    ? getNextMagnakaiRank(next.rank)
+    : getNextRank(next.rank, next.progression.completedAdventures.length);
   next.rank = newRank;
   next.progression.unlockedRank = newRank;
   next.status = 'completed';
@@ -211,6 +215,7 @@ export function prepareCharacterForNextAdventure(
   character: Character,
   newDisciplineId?: string,
   newWeaponSkillWeaponId?: string,
+  targetProfileId?: Character['ruleProfileId'],
 ): Character {
   const next = cloneCharacter(character);
   next.status = 'alive';
@@ -224,7 +229,10 @@ export function prepareCharacterForNextAdventure(
     if (next.disciplines.includes(newDisciplineId)) {
       throw new Error(`Discipline "${newDisciplineId}" is already learned.`);
     }
-    const valid = BOOK1_DISCIPLINES.some((d) => d.id === newDisciplineId);
+    const targetIsMagnakai = targetProfileId === 'lone-wolf-magnakai';
+    const valid = targetIsMagnakai
+      ? MAGNAKAI_DISCIPLINES.some((d) => d.id === newDisciplineId)
+      : BOOK1_DISCIPLINES.some((d) => d.id === newDisciplineId);
     if (!valid) {
       throw new Error(`Unknown discipline "${newDisciplineId}".`);
     }
@@ -237,7 +245,50 @@ export function prepareCharacterForNextAdventure(
         bonus: 2,
       };
     }
+
+    if (newDisciplineId === 'magnakai-weaponmastery' && !next.weaponMastery) {
+      next.weaponMastery = {
+        weaponIds: newWeaponSkillWeaponId ? [newWeaponSkillWeaponId] : [],
+        bonus: 3,
+      };
+    }
   }
 
+  return next;
+}
+
+export function prepareCharacterForMagnakaiAdventure(
+  character: Character,
+  disciplineIds: string[],
+  weaponMasteryWeaponIds: string[],
+): Character {
+  const next = cloneCharacter(character);
+  const uniqueDisciplines = Array.from(new Set(disciplineIds));
+  const uniqueWeapons = Array.from(new Set(weaponMasteryWeaponIds));
+
+  if (uniqueDisciplines.length !== 3) {
+    throw new Error('Magnakai transition requires exactly three Disciplines.');
+  }
+  if (uniqueWeapons.length !== 3) {
+    throw new Error('Magnakai Weaponmastery requires exactly three mastered weapons.');
+  }
+  if (uniqueDisciplines.some((id) => !MAGNAKAI_DISCIPLINES.some((discipline) => discipline.id === id))) {
+    throw new Error('Unknown Magnakai Discipline selected.');
+  }
+
+  const validWeapons = new Set(['sword', 'warhammer', 'bow', 'quarterstaff', 'dagger', 'axe']);
+  if (uniqueWeapons.some((id) => !validWeapons.has(id))) {
+    throw new Error('Unknown Magnakai Weaponmastery weapon selected.');
+  }
+
+  next.disciplines = [
+    ...next.disciplines,
+    ...uniqueDisciplines.filter((id) => !next.disciplines.includes(id)),
+  ];
+  next.weaponMastery = { weaponIds: uniqueWeapons, bonus: 3 };
+  next.ruleProfileId = 'lone-wolf-magnakai';
+  next.rank = 'Kai Master Superior';
+  next.status = 'alive';
+  next.deathTimestamp = undefined;
   return next;
 }

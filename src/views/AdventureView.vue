@@ -8,6 +8,7 @@ import IllustrationPlaceholder from '@/components/IllustrationPlaceholder.vue';
 import InteractionRenderer from '@/components/InteractionRenderer.vue';
 import InventoryPanel from '@/components/InventoryPanel.vue';
 import SaveLoadModal from '@/components/SaveLoadModal.vue';
+import { getRuleProfile } from '@/rules/profiles';
 import { useGameStore } from '@/stores/gameStore';
 
 const store = useGameStore();
@@ -24,6 +25,13 @@ const debugMode = ref(
 
 const state = computed(() => store.state);
 const node = computed(() => store.currentNode);
+const ruleProfile = computed(() => {
+  try {
+    return getRuleProfile(state.value?.adventure.ruleProfileId ?? state.value?.character.ruleProfileId ?? 'lone-wolf-kai');
+  } catch {
+    return getRuleProfile('lone-wolf-kai');
+  }
+});
 
 function openSaveModal() {
   saveNotice.value = null;
@@ -88,6 +96,13 @@ function toggleDebugMode() {
 
       <div class="adventure-topbar">
         <div>
+          <div class="adventure-book-meta">
+            <span class="book-ribbon">{{ ruleProfile.name }}</span>
+            <span class="small-text">
+              {{ state.adventure.series ?? 'lone-wolf' }}
+              <span v-if="state.adventure.bookNumber"> · Book {{ state.adventure.bookNumber }}</span>
+            </span>
+          </div>
           <span class="small-text">{{ state.adventure.title }}</span>
           <h1 class="section-heading">{{ node.title }}</h1>
         </div>
@@ -193,60 +208,62 @@ function toggleDebugMode() {
               </p>
             </div>
 
-            <InteractionRenderer
-              v-if="state.activeInteraction"
-              :interaction="state.activeInteraction"
-              :options="store.evaluatedInteractionOptions"
-              :character="state.character"
-              :item-catalog="state.adventure.items"
-              :confirmation="state.lastInteractionMessage"
-              @resolve="store.resolveInteraction"
-            />
-            <p
-              v-else-if="state.lastInteractionMessage"
-              class="interaction-complete"
-              role="status"
-            >
-              {{ state.lastInteractionMessage }}
-            </p>
-
-            <!-- Interactive Random Table / Dice Check -->
-            <div
-              v-if="
-                node.diceCheck &&
-                state.character.status === 'alive' &&
-                !state.activeInteraction
-              "
-              class="dice-check-box"
-            >
-              <p style="margin-bottom: 0.65rem">
-                <strong>{{ node.diceCheck.prompt }}</strong>
-              </p>
-              <button
-                type="button"
-                class="btn btn-primary btn-block"
-                @click="store.resolveDiceCheck()"
+            <section class="event-stack" aria-label="Adventure resolution">
+              <InteractionRenderer
+                v-if="state.activeInteraction"
+                :interaction="state.activeInteraction"
+                :options="store.evaluatedInteractionOptions"
+                :character="state.character"
+                :item-catalog="state.adventure.items"
+                :confirmation="state.lastInteractionMessage"
+                @resolve="store.resolveInteraction"
+              />
+              <p
+                v-else-if="state.lastInteractionMessage"
+                class="interaction-complete"
+                role="status"
               >
-                {{
-                  node.diceCheck.rollType === 'die'
-                    ? 'Roll Die (1–6)'
-                    : 'Pick Random Number (0–9)'
-                }}
-              </button>
-            </div>
+                {{ state.lastInteractionMessage }}
+              </p>
 
-            <!-- Combat Encounter -->
-            <CombatPanel
-              v-if="
-                state.combat &&
-                state.combat.status === 'active' &&
-                !state.activeInteraction
-              "
-              :combat="state.combat"
-              :character="state.character"
-              @fight-round="store.fightRound()"
-              @evade="store.evadeCombat()"
-            />
+              <!-- Interactive Random Table / Dice Check -->
+              <div
+                v-if="
+                  node.diceCheck &&
+                  state.character.status === 'alive' &&
+                  !state.activeInteraction
+                "
+                class="dice-check-box"
+              >
+                <p style="margin-bottom: 0.65rem">
+                  <strong>{{ node.diceCheck.prompt }}</strong>
+                </p>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-block"
+                  @click="store.resolveDiceCheck()"
+                >
+                  {{
+                    node.diceCheck.rollType === 'die'
+                      ? 'Roll Die (1–6)'
+                      : 'Pick Random Number (0–9)'
+                  }}
+                </button>
+              </div>
+
+              <!-- Combat Encounter -->
+              <CombatPanel
+                v-if="
+                  state.combat &&
+                  state.combat.status === 'active' &&
+                  !state.activeInteraction
+                "
+                :combat="state.combat"
+                :character="state.character"
+                @fight-round="store.fightRound($event)"
+                @evade="store.evadeCombat()"
+              />
+            </section>
 
             <!-- Branching Choices -->
             <div
@@ -572,6 +589,37 @@ function toggleDebugMode() {
   justify-content: space-between;
   align-items: flex-end;
   gap: 0.75rem;
+}
+
+.adventure-book-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.25rem;
+}
+
+.book-ribbon {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.55rem;
+  padding: 0.18rem 0.55rem;
+  border: 1px solid rgba(208, 164, 92, 0.7);
+  border-radius: 0.15rem;
+  background: linear-gradient(135deg, #6d211f, #3e1516);
+  color: #f3d996;
+  font-family: var(--font-story);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+}
+
+.event-stack {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid rgba(111, 75, 45, 0.5);
+  border-radius: 0.3rem;
+  background: rgba(67, 42, 24, 0.08);
 }
 
 .section-heading {

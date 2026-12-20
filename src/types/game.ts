@@ -173,6 +173,7 @@ export interface Progression {
   completedAdventures: string[];
   additionalDisciplinesAvailable: number;
   unlockedRank?: string;
+  completedLoreCircles?: string[];
 }
 
 export interface Character {
@@ -192,6 +193,10 @@ export interface Character {
   disciplines: string[];
   weaponSkill?: {
     weaponId: string;
+    bonus: number;
+  };
+  weaponMastery?: {
+    weaponIds: string[];
     bonus: number;
   };
   inventory: Inventory;
@@ -237,6 +242,8 @@ export interface CombatState {
   combatRatio: number;
   weaponSkillApplied: boolean;
   mindblastApplied: boolean;
+  magnakaiWeaponmasteryApplied?: boolean;
+  psiSurgeApplied?: boolean;
 }
 
 export interface Choice {
@@ -272,6 +279,22 @@ export interface DiceCheck {
   outcomes: DiceCheckOutcome[];
 }
 
+export interface NumberedPuzzleOutcome {
+  target: string;
+  label: string;
+  correct?: boolean;
+}
+
+export interface NumberedPuzzle {
+  prompt: string;
+  inputType: 'sectionNumber' | 'text';
+  retryAllowed: boolean;
+  correctTarget?: string;
+  invalidTarget?: string;
+  outcomes?: NumberedPuzzleOutcome[];
+  sourceText?: string;
+}
+
 export interface CombatEncounter {
   enemy: EnemyDefinition;
   victoryTarget: string;
@@ -294,6 +317,7 @@ export interface StoryNode {
   automaticEffects?: Effect[];
   combat?: CombatEncounter;
   diceCheck?: DiceCheck;
+  numberedPuzzle?: NumberedPuzzle;
   terminal?: boolean;
   ending?: 'victory' | 'death';
   mindblastAttackDamage?: number;
@@ -307,6 +331,7 @@ export interface Adventure {
   series?: string;
   bookNumber?: number;
   subtitle?: string;
+  author?: string;
   version: string;
   summary: string;
   estimatedMinutes?: number;

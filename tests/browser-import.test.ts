@@ -62,6 +62,121 @@ describe('browser source import', () => {
     });
   });
 
+  it('uses title-page metadata and the shared book rule-profile mapping', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'folder',
+      files: [
+        sourceFile(
+          'lw/07castle/title.htm',
+          '<html><head><title>Castle of Chaos: Title Page</title></head><body><header><h1>Castle of Chaos</h1><h2>Joe Dever and Gary Chalk</h2></header></body></html>',
+        ),
+        sourceFile(
+          'lw/07castle/sect1.htm',
+          '<html><body><div class="maintext table-responsive"><h3>1</h3><p>A dark hall surrounds you.</p><p class="choice">Continue, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>',
+        ),
+        sourceFile(
+          'lw/07castle/sect2.htm',
+          '<html><body><div class="maintext table-responsive"><h3>2</h3><p>Mindblast cannot affect this enemy because it is immune to Mindblast.</p><p>Chaos Lord: COMBAT SKILL 16 ENDURANCE 18</p><p class="choice">Defeat it, <a href="sect3.htm">turn to 3</a>.</p></div></body></html>',
+        ),
+        sourceFile(
+          'lw/07castle/sect3.htm',
+          '<html><body><div class="maintext table-responsive"><h3>3</h3><p>Your adventure ends here.</p></div></body></html>',
+        ),
+      ],
+    });
+
+    expect(result.adventure).toMatchObject({
+      title: 'Castle of Chaos',
+      author: 'Joe Dever and Gary Chalk',
+      series: 'lone-wolf',
+      bookNumber: 7,
+      ruleProfileId: 'lone-wolf-magnakai',
+    });
+    expect(result.adventure.nodes['section-2'].combat).toMatchObject({
+      victoryTarget: 'section-3',
+      enemy: { immunities: ['mindblast'] },
+    });
+  });
+
+  it('creates a numbered puzzle from the sourcebook footnotes without making it a normal choice', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'folder',
+      files: [
+        sourceFile(
+          'footnotz.htm',
+          '<html><body><p>[7] <a href="sect373.htm">Section 373</a> is the correct answer to the code in <a href="sect331.htm">Section 331</a>. If you choose the wrong section, come back and try again.</p></body></html>',
+        ),
+        sourceFile(
+          'sect331.htm',
+          '<html><body><div class="maintext"><h3>331</h3><p>Study the code and select the correct section.</p></div></body></html>',
+        ),
+        sourceFile(
+          'sect373.htm',
+          '<html><body><div class="maintext"><h3>373</h3><p>The code is correct.</p></div></body></html>',
+        ),
+      ],
+    });
+
+    expect(result.adventure.nodes['section-331'].choices).toEqual([]);
+    expect(result.adventure.nodes['section-331'].numberedPuzzle).toMatchObject({
+      inputType: 'sectionNumber',
+      retryAllowed: true,
+      correctTarget: 'section-373',
+      invalidTarget: 'section-331',
+    });
+  });
+
+  it('marks an inline numbered puzzle even when no answer footnote is available', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'files',
+      files: [sourceFile(
+        'sect115.htm',
+        '<html><body><div class="maintext"><h3>115</h3><p class="puzzle">If you can answer the riddle, turn to the entry number that is the same as your answer.</p><p class="choice">If you cannot answer, <a href="sect204.htm">turn to 204</a>.</p></div></body></html>',
+      ), sourceFile(
+        'sect204.htm',
+        '<html><body><div class="maintext"><h3>204</h3><p>Another riddle.</p></div></body></html>',
+      )],
+    });
+
+    expect(result.adventure.nodes['section-115'].numberedPuzzle).toMatchObject({
+      inputType: 'sectionNumber',
+      retryAllowed: false,
+      prompt: expect.stringContaining('turn to the entry number'),
+    });
+  });
+
+  it('maps footnote-only puzzle answers to the best matching puzzle source', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'files',
+      files: [
+        sourceFile(
+          'footnotz.htm',
+          '<html><body><p><a href="sect5.htm">Section 5</a> is the correct answer to the dagger riddle.</p><p><a href="sect6.htm">Section 6</a> is a partially correct combination for the pyramid lock.</p><p><a href="sect320.htm">Section 320</a> is a partially correct combination for the pyramid lock.</p><p><a href="sect326.htm">Section 326</a> is the correct combination for the pyramid lock.</p></body></html>',
+        ),
+        sourceFile(
+          'sect115.htm',
+          '<html><body><div class="maintext"><h3>115</h3><p>The dagger riddle must be solved.</p><p class="puzzle">Turn to the entry number that is the same as the answer.</p></div></body></html>',
+        ),
+        sourceFile(
+          'sect241.htm',
+          '<html><body><div class="maintext"><h3>241</h3><p>The pyramid combination lock has two numbers.</p><p class="puzzle">Turn to the entry with the correct number.</p></div></body></html>',
+        ),
+        ...['5', '6', '320', '326'].map((number) =>
+          sourceFile(
+            `sect${number}.htm`,
+            `<html><body><div class="maintext"><h3>${number}</h3><p>Outcome.</p></div></body></html>`,
+          ),
+        ),
+      ],
+    });
+
+    expect(result.adventure.nodes['section-115'].numberedPuzzle?.correctTarget).toBe('section-5');
+    expect(result.adventure.nodes['section-241'].numberedPuzzle?.outcomes?.map((outcome) => outcome.target)).toEqual([
+      'section-6', 'section-320', 'section-326',
+    ]);
+    expect(result.adventure.nodes['section-241'].numberedPuzzle?.correctTarget).toBe('section-326');
+  });
+
   it('keeps optional item actions as reviewable interactions instead of automatic effects', async () => {
     const result = await parseSourceBundle({
       sourceType: 'files',
@@ -237,7 +352,11 @@ describe('browser source import', () => {
     );
     zip.file(
       'OEBPS/content.opf',
-      `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="second" href="second.xhtml" media-type="application/xhtml+xml"/><item id="first" href="first.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="second"/><itemref idref="first"/></spine></package>`,
+      `<package xmlns="http://www.idpf.org/2007/opf"><manifest><item id="title" href="title.htm" media-type="application/xhtml+xml"/><item id="second" href="second.xhtml" media-type="application/xhtml+xml"/><item id="first" href="first.xhtml" media-type="application/xhtml+xml"/></manifest><spine><itemref idref="second"/><itemref idref="first"/></spine></package>`,
+    );
+    zip.file(
+      'OEBPS/title.htm',
+      `<html><body><header><h1>EPUB Chronicle</h1><h2>Project Aon</h2></header></body></html>`,
     );
     zip.file(
       'OEBPS/second.xhtml',
@@ -260,6 +379,8 @@ describe('browser source import', () => {
     const parsed = await parseSourceBundle(bundle);
     expect(parsed.adventure.nodes['section-1'].text).toEqual(['First section.']);
     expect(parsed.adventure.startingNode).toBe('section-1');
+    expect(parsed.adventure.title).toBe('EPUB Chronicle');
+    expect(parsed.adventure.author).toBe('Project Aon');
 
     await expect(sourceBundleFromZip(
       new File([await zip.generateAsync({ type: 'blob' })], 'synthetic.zip'),

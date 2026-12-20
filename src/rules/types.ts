@@ -18,6 +18,8 @@ export interface RuleProfileSettings {
   skillAllocation?: { basePerSkill: number; bonusPoints: number };
   inventory: { maxWeapons?: number; maxBackpackItems?: number; maxGold?: number };
   progression: 'kai-rank' | 'carry-over' | 'profile-specific';
+  startingRank?: string;
+  carryOverFrom?: RuleProfileId[];
 }
 export interface RuleProfile {
   id: RuleProfileId;
@@ -30,4 +32,10 @@ export interface RuleProfile {
   defaultItems?: Record<string, ItemDefinition>;
   settings: RuleProfileSettings;
   features: string[];
+  loreCircles?: Array<{
+    id: string;
+    name: string;
+    disciplineIds: string[];
+    bonus: { combatSkill: number; endurance: number };
+  }>;
 }

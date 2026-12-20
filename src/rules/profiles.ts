@@ -1,4 +1,5 @@
 import { BOOK1_DISCIPLINES, BOOK1_ITEMS } from '@/data/book1Rules';
+import { MAGNAKAI_DISCIPLINES, MAGNAKAI_ITEMS, MAGNAKAI_LORE_CIRCLES } from '@/data/magnakaiRules';
 import type { RuleProfile, RuleProfileId } from './types';
 
 const combatAttributes = [
@@ -22,6 +23,17 @@ const plannedCombatSettings = {
   inventory: {},
   progression: 'carry-over' as const,
 };
+const magnakaiSettings = {
+  attributes: {
+    combatSkill: { initialOffset: 10, minimum: 10, maximum: 19 },
+    endurance: { initialOffset: 20, minimum: 20, maximum: 29 },
+  },
+  disciplineSelection: { available: 10, required: 3 },
+  inventory: { maxWeapons: 2, maxBackpackItems: 8, maxGold: 50 },
+  progression: 'carry-over' as const,
+  startingRank: 'Kai Master Superior',
+  carryOverFrom: ['lone-wolf-kai'] as RuleProfileId[],
+};
 const freewaySkills = [
   ['driving', 'Driving', 'Control of powered vehicles.'],
   ['shooting', 'Shooting', 'Use of pistols, machine pistols, shotguns and rifles.'],
@@ -37,7 +49,12 @@ export const RULE_PROFILES: Record<RuleProfileId, RuleProfile> = {
     attributes: combatAttributes, disciplines: BOOK1_DISCIPLINES, defaultItems: BOOK1_ITEMS, settings: kaiSettings,
     features: ['kai-disciplines', 'weaponskill', 'mindblast', 'mindshield', 'gold-crowns', 'backpack'],
   },
-  'lone-wolf-magnakai': planned('lone-wolf-magnakai', 'Lone Wolf — Magnakai', 'lone-wolf', ['magnakai-disciplines', 'carry-over-character', 'backpack']),
+  'lone-wolf-magnakai': {
+    id: 'lone-wolf-magnakai', name: 'Lone Wolf — Magnakai', series: 'lone-wolf', status: 'implemented',
+    attributes: combatAttributes, disciplines: MAGNAKAI_DISCIPLINES, defaultItems: MAGNAKAI_ITEMS,
+    settings: magnakaiSettings, loreCircles: MAGNAKAI_LORE_CIRCLES,
+    features: ['magnakai-disciplines', 'lore-circles', 'carry-over-character', 'weaponmastery', 'psi-surge', 'psi-screen', 'backpack', 'gold-crowns'],
+  },
   'lone-wolf-grand-master': planned('lone-wolf-grand-master', 'Lone Wolf — Grand Master', 'lone-wolf', ['grand-master-disciplines', 'carry-over-character', 'backpack']),
   'lone-wolf-new-order': planned('lone-wolf-new-order', 'Lone Wolf — New Order', 'lone-wolf', ['new-order-disciplines', 'carry-over-character', 'backpack']),
   'grey-star': planned('grey-star', 'World of Lone Wolf — Grey Star', 'grey-star', ['wizard-powers', 'carry-over-character']),

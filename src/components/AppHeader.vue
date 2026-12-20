@@ -6,6 +6,10 @@ const store = useGameStore();
 const route = useRoute();
 const router = useRouter();
 
+const emit = defineEmits<{
+  openPlan: [];
+}>();
+
 function goHome() {
   router.push({ name: 'home' });
 }
@@ -43,6 +47,13 @@ function goAccessibleHome() {
           @click="goCreator"
         >
           Creator
+        </button>
+        <button
+          type="button"
+          class="btn btn-sm btn-ghost"
+          @click="emit('openPlan')"
+        >
+          Plan
         </button>
         <button
           v-if="store.state && route.name !== 'adventure'"
@@ -86,9 +97,11 @@ function goAccessibleHome() {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: rgba(16, 13, 11, 0.96);
+  background:
+    linear-gradient(180deg, rgba(28, 17, 12, 0.98), rgba(15, 10, 8, 0.96));
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(128, 99, 60, 0.7);
+  border-bottom: 1px solid rgba(178, 123, 50, 0.82);
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
 }
 
 .header-inner {
@@ -126,20 +139,23 @@ function goAccessibleHome() {
   justify-content: center;
   width: 30px;
   height: 30px;
-  border-radius: 8px;
+  border-radius: 50%;
   background: var(--bg-elevated);
   border: 1px solid var(--border-accent);
   color: var(--accent-gold);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  box-shadow: inset 0 0 0 2px rgba(214, 154, 69, 0.2);
   flex-shrink: 0;
 }
 
 .brand-title {
   font-family: var(--font-story);
-  font-size: 1.05rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .header-nav {
