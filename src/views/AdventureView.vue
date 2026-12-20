@@ -80,7 +80,7 @@ function toggleDebugMode() {
 </script>
 
 <template>
-  <main class="page-container stack-md">
+  <main class="page-container stack-md pixel-adventure">
     <div v-if="!state || !node" class="panel stack-md">
       <h2>No Active Adventure</h2>
       <p class="muted-text">Start a new adventure or load a saved game from the menu.</p>
@@ -171,6 +171,11 @@ function toggleDebugMode() {
               :illustrations="node.illustrations"
               :adventure-id="state.adventure.id"
             />
+
+            <div v-if="!node.illustrations?.length" class="pixel-scene" aria-hidden="true">
+              <span class="pixel-scene-moon">✦</span>
+              <span class="pixel-scene-caption">THE CHRONICLE CONTINUES</span>
+            </div>
 
             <section
               v-if="state.lastResolvedCheck"
@@ -410,6 +415,104 @@ function toggleDebugMode() {
 </template>
 
 <style scoped>
+.pixel-adventure {
+  max-width: 1160px;
+  color: #eee8d7;
+  font-family: system-ui, sans-serif;
+}
+
+.pixel-adventure .adventure-topbar {
+  padding: 1rem;
+  border: 2px solid #87979b;
+  background: #171a29;
+  box-shadow: inset 0 0 0 3px #090a10, 4px 4px 0 #07080d;
+}
+
+.pixel-adventure .section-heading {
+  margin-top: .25rem;
+  color: #fff3d9;
+  font-family: Georgia, serif;
+  font-size: clamp(1.35rem, 5vw, 2rem);
+}
+
+.pixel-adventure .book-ribbon {
+  border-radius: 0;
+  background: #33314b;
+  color: #f9e5bd;
+}
+
+.pixel-adventure .story-page {
+  gap: 1rem;
+  padding: clamp(.85rem, 3vw, 1.5rem);
+  border: 3px double #a8b5b4;
+  border-radius: 0;
+  outline: 2px solid #303d4b;
+  outline-offset: -8px;
+  background: #161a29;
+  color: #f4eddd;
+  box-shadow: 5px 5px 0 #07080d;
+}
+
+.pixel-scene {
+  position: relative;
+  display: grid;
+  min-height: clamp(12rem, 38vw, 23rem);
+  place-items: center;
+  overflow: hidden;
+  border: 4px ridge #8b9b9d;
+  background:
+    linear-gradient(180deg, transparent 55%, #101521 56%),
+    repeating-linear-gradient(90deg, transparent 0 32px, #1d2732 32px 36px),
+    repeating-linear-gradient(0deg, #263340 0 22px, #18212c 22px 26px);
+  image-rendering: pixelated;
+}
+
+.pixel-scene-moon { color: #cbdaea; font-size: 4rem; text-shadow: 0 0 24px #a0a9ef; }
+.pixel-scene-caption {
+  position: absolute;
+  bottom: .75rem;
+  color: #d3ddd7;
+  font: 700 .7rem/1.3 ui-monospace, monospace;
+  letter-spacing: .12em;
+}
+
+.pixel-adventure .story-page .story-prose {
+  color: #f5efdf;
+  font-family: Georgia, serif;
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.7;
+}
+
+.pixel-adventure .event-stack {
+  border: 1px solid #647c83;
+  border-radius: 0;
+  background: #101421;
+}
+
+.pixel-adventure .story-page .choice-btn {
+  min-height: 52px;
+  border: 2px solid #91a5a8;
+  border-radius: 0;
+  background: #282d40;
+  color: #fff4e3;
+  box-shadow: inset 0 0 0 2px #151927, 3px 3px 0 #080910;
+  font-family: system-ui, sans-serif;
+  font-size: 1rem;
+}
+
+.pixel-adventure .story-page .choice-btn:hover:not(:disabled) {
+  background: #394458;
+  border-color: #dbd3ad;
+}
+
+.pixel-adventure .story-page .choice-btn:disabled { color: #b7b9b9; opacity: .7; }
+.pixel-adventure .story-page .choice-hint { color: #e0d9c4; }
+
+@media (max-width: 640px) {
+  .pixel-adventure .adventure-topbar { align-items: stretch; }
+  .pixel-adventure .topbar-actions { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pixel-adventure .topbar-actions .btn { min-width: 0; min-height: 48px; }
+}
 .skip-link {
   position: absolute;
   left: -9999px;
