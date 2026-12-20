@@ -313,6 +313,7 @@ export async function parseSourceBundle(
     }
 
     const actionData = extractItemActions(narrative);
+    const statEffects = extractStatEffects(narrative);
     const interactionItemIds = new Set(
       actionData.interactions.flatMap((interaction) =>
         (interaction.options ?? []).flatMap((option) =>
@@ -377,7 +378,7 @@ export async function parseSourceBundle(
       text: narrative,
       choices: fullChoices,
       illustrations,
-      effects,
+      effects: [...statEffects, ...effects],
       itemEvents: actionData.events
         .filter((event) => !event.interactionOnly)
         .map((event) => ({ ...event })),
@@ -820,6 +821,10 @@ function choiceConditions(label: string): Pick<Choice, 'conditions'> {
   if (gold && !negative) {
     conditions.push({ type: 'minimumGold', value: Number(gold[1]) });
   }
+  const endurance = /\b(?:if|when)\s+(?:your\s+)?endurance\s+(?:is|remains)\s+(?:at\s+least|above|over)\s+(\d+)\b/i.exec(label);
+  if (endurance) {
+    conditions.push({ type: 'minimumEndurance', value: Number(endurance[1]) });
+  }
   const item = /\b(?:if|when|unless)\s+you\s+(?:(?:do not|don't)\s+have|have|possess|carry|are carrying|lack|without)\s+(?:a|an|the)?\s*([\w -]+?)(?:,|\.|$)/i.exec(label);
   if (item && !gold) {
     const itemId = matchItemId(item[1]);
@@ -831,6 +836,39 @@ function choiceConditions(label: string): Pick<Choice, 'conditions'> {
     }
   }
   return conditions.length ? { conditions } : {};
+}
+
+function extractStatEffects(paragraphs: string[]): Effect[] {
+  const effects: Effect[] = [];
+  for (const paragraph of paragraphs) {
+    for (const sentence of paragraph.split(/(?<=[.!?])\s+/)) {
+      const endurance = /\b(?:lose|loses|lost|suffer(?:s|ed)?|reduce|reduces|reduced|deduct)\s+(\d+)\s+(?:points?\s+of\s+)?endurance\b/i.exec(sentence);
+      if (endurance) {
+        effects.push({
+          type: 'modifyEndurance',
+          amount: -Number(endurance[1]),
+          sourceText: sentence,
+        });
+      }
+      const restore = /\b(?:recover|recovers|recovered|restore|restores|restored|regain|regains|regained|gain|gains|gained)\s+(\d+)\s+(?:points?\s+of\s+)?endurance\b/i.exec(sentence);
+      if (restore) {
+        effects.push({
+          type: 'modifyEndurance',
+          amount: Number(restore[1]),
+          sourceText: sentence,
+        });
+      }
+      const combatSkill = /\b(?:increase|increases|increased|reduce|reduces|reduced|modify|modifies|modified)\s+(?:your\s+)?combat skill\s+(?:by\s+)?([+-]?\d+)\b/i.exec(sentence);
+      if (combatSkill) {
+        effects.push({
+          type: 'modifyCombatSkill',
+          amount: Number(combatSkill[1]),
+          sourceText: sentence,
+        });
+      }
+    }
+  }
+  return effects;
 }
 
 function extractItemActions(paragraphs: string[]): {

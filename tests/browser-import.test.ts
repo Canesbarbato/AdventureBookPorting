@@ -450,6 +450,28 @@ describe('browser source import', () => {
       { type: 'lacksItem', itemId: 'sword' },
     ]);
   });
+
+  it('extracts numeric stat effects and minimum Endurance conditions', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'files',
+      files: [
+        sourceFile(
+          'sect1.htm',
+          '<html><body><div class="maintext"><h3>1</h3><p>You lose 3 Endurance but recover 2 Endurance after the rest.</p><p>You increase your Combat Skill by 1.</p><p class="choice">If your Endurance is at least 10, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>',
+        ),
+        sourceFile('sect2.htm', '<html><body><div class="maintext"><h3>2</h3><p>Continue.</p></div></body></html>'),
+      ],
+    });
+
+    expect(result.adventure.nodes['section-1'].effects).toEqual([
+      { type: 'modifyEndurance', amount: -3, sourceText: 'You lose 3 Endurance but recover 2 Endurance after the rest.' },
+      { type: 'modifyEndurance', amount: 2, sourceText: 'You lose 3 Endurance but recover 2 Endurance after the rest.' },
+      { type: 'modifyCombatSkill', amount: 1, sourceText: 'You increase your Combat Skill by 1.' },
+    ]);
+    expect(result.adventure.nodes['section-1'].choices[0].conditions).toEqual([
+      { type: 'minimumEndurance', value: 10 },
+    ]);
+  });
 });
 
 function sourceFile(path: string, text: string): SourceFile {
