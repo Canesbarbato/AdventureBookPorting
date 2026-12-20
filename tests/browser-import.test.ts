@@ -190,6 +190,29 @@ describe('browser source import', () => {
     ]);
   });
 
+  it('keeps shortened Gold references inside optional Action Chart choices', async () => {
+    const result = await parseSourceBundle({
+      sourceType: 'files',
+      files: [
+        sourceFile(
+          'sect1.htm',
+          `<html><body><div class="maintext"><h3>1</h3><p>A quick search reveals 6 Gold Crowns, 2 Spears, and a Dagger.</p><p>You may keep the Gold and take either the Dagger or a Spear. Remember to mark this on your Action Chart.</p></div></body></html>`,
+        ),
+      ],
+    });
+    const node = result.adventure.nodes['section-1'];
+
+    expect(node.effects).toEqual([]);
+    expect(node.interactions?.[0].options?.map((option) => option.id)).toEqual([
+      'take-dagger',
+      'take-spear',
+      'leave-items',
+    ]);
+    expect(node.interactions?.[0].options?.[0].effects).toContainEqual(
+      expect.objectContaining({ type: 'addItem', itemId: 'gold-crowns', quantity: 6 }),
+    );
+  });
+
   it('uses EPUB spine order and rejects unsafe archive paths', async () => {
     const zip = new JSZip();
     zip.file(

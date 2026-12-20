@@ -62,6 +62,7 @@ interface ItemEvent {
   reviewRequired: boolean;
   optional?: boolean;
   actionChart?: boolean;
+  interactionOnly?: boolean;
 }
 
 interface ItemAlias {
@@ -87,6 +88,10 @@ const ITEM_ALIASES: ItemAlias[] = [
   { id: 'broadsword', pattern: /\bbroadswords?\b/gi, location: 'weapons' },
   { id: 'warhammer', pattern: /\bwarhammers?\b/gi, location: 'weapons' },
   { id: 'gold-crowns', pattern: /\bgold\s+crown(?:s)?\b/gi, location: 'beltPouch' },
+  // The books often shorten “Gold Crowns” to “the Gold” in a later
+  // keep/Action Chart sentence. Restrict the alias so ordinary references
+  // such as “a gold chain” are not treated as currency.
+  { id: 'gold-crowns', pattern: /\bgold\b(?=\s*(?:and\s+take|[,.]|$))/gi, location: 'beltPouch' },
   { id: 'short-sword', pattern: /\bshort\s+swords?\b/gi, location: 'weapons' },
   { id: 'iron-lantern', pattern: /\b(?:iron\s+)?lanterns?\b/gi, location: 'specialItems' },
   { id: 'tomb-guardian-gems', pattern: /\btomb\s+guardian\s+gems?\b/gi, location: 'specialItems' },
@@ -346,7 +351,9 @@ export async function parseSourceBundle(
       choices: fullChoices,
       illustrations,
       effects,
-      itemEvents: actionData.events.map((event) => ({ ...event })),
+      itemEvents: actionData.events
+        .filter((event) => !event.interactionOnly)
+        .map((event) => ({ ...event })),
       interactions: actionData.interactions,
       reviewFlags: actionData.reviewFlags,
       terminal,
@@ -803,6 +810,11 @@ function extractItemActions(paragraphs: string[]): {
           confidence: reviewRequired ? 'review' : 'high',
           reviewRequired,
           ...(reviewRequired ? { optional: true } : {}),
+          ...((fromActionChart || /\baction chart\b/i.test(paragraph)) &&
+          mention.itemId === 'gold-crowns' &&
+          /\b(?:the\s+)?gold\b(?!\s+crowns?)/i.test(sourceText)
+            ? { interactionOnly: true }
+            : {}),
           ...(fromActionChart || /\baction chart\b/i.test(paragraph)
             ? { actionChart: true }
             : {}),
@@ -865,31 +877,59 @@ function extractItemActions(paragraphs: string[]): {
       }));
       options.push({ id: 'keep-items', label: 'Keep the items', effects: [] });
     } else if (adding) {
+      const goldEvent = unique.find((event) => event.itemId === 'gold-crowns');
+      const shorthandGold = /\b(?:the\s+)?gold\b(?!\s+crowns?)/i.test(sourceText);
+      const bundledGold = Boolean(
+        goldEvent &&
+          unique.some((event) => event.itemId !== 'gold-crowns') &&
+          (shorthandGold || /\bkeep\b/i.test(sourceText)),
+      );
+      const selectableItems = bundledGold
+        ? unique.filter((event) => event.itemId !== 'gold-crowns')
+        : unique;
+      const carriedGoldEvent = shorthandGold
+        ? [...events]
+            .reverse()
+            .find(
+              (event) =>
+                event.itemId === 'gold-crowns' &&
+                event.type === 'addItem' &&
+                (event.quantity ?? 0) > 1,
+            )
+        : undefined;
+      const effectiveGoldEvent = carriedGoldEvent ?? goldEvent;
+      const goldEffect = bundledGold && effectiveGoldEvent
+        ? itemEventToEffect({ ...effectiveGoldEvent, reviewRequired: false })
+        : undefined;
+      const goldCondition = bundledGold && effectiveGoldEvent
+        ? { type: 'canCarry' as const, itemId: 'gold-crowns', ...(effectiveGoldEvent.quantity ? { quantity: effectiveGoldEvent.quantity } : {}) }
+        : undefined;
       if (/\bboth\b/i.test(sourceText)) {
         options = [
           {
             id: 'take-items',
-            label: `Take both ${unique.map((event) => displayName(event.itemId)).join(' and ')}`,
-            conditions: unique.flatMap((event) =>
+            label: `Take both ${selectableItems.map((event) => displayName(event.itemId)).join(' and ')}`,
+            conditions: selectableItems.flatMap((event) =>
               event.type === 'addItem'
                 ? [{ type: 'canCarry' as const, itemId: event.itemId }]
                 : [],
-            ),
-            effects: unique.map((event) =>
+            ).concat(goldCondition ? [goldCondition] : []),
+            effects: selectableItems.map((event) =>
               itemEventToEffect({ ...event, reviewRequired: false }),
-            ),
+            ).concat(goldEffect ? [goldEffect] : []),
           },
         ];
       } else {
-        options = unique.map((event) => ({
+        options = selectableItems.map((event) => ({
           id: `take-${event.itemId}`,
           label: `Take the ${displayName(event.itemId)}`,
           conditions:
             event.type === 'addItem'
-              ? [{ type: 'canCarry' as const, itemId: event.itemId }]
+              ? [{ type: 'canCarry' as const, itemId: event.itemId }, ...(goldCondition ? [goldCondition] : [])]
               : [],
           effects: [
             itemEventToEffect({ ...event, reviewRequired: false }),
+            ...(goldEffect ? [goldEffect] : []),
           ],
         }));
       }
