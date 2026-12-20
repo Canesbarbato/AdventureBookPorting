@@ -878,59 +878,85 @@ function extractItemActions(paragraphs: string[]): {
       options.push({ id: 'keep-items', label: 'Keep the items', effects: [] });
     } else if (adding) {
       const goldEvent = unique.find((event) => event.itemId === 'gold-crowns');
-      const shorthandGold = /\b(?:the\s+)?gold\b(?!\s+crowns?)/i.test(sourceText);
-      const bundledGold = Boolean(
-        goldEvent &&
-          unique.some((event) => event.itemId !== 'gold-crowns') &&
-          (shorthandGold || /\bkeep\b/i.test(sourceText)),
-      );
-      const selectableItems = bundledGold
-        ? unique.filter((event) => event.itemId !== 'gold-crowns')
-        : unique;
-      const carriedGoldEvent = shorthandGold
-        ? [...events]
-            .reverse()
-            .find(
-              (event) =>
-                event.itemId === 'gold-crowns' &&
-                event.type === 'addItem' &&
-                (event.quantity ?? 0) > 1,
-            )
-        : undefined;
-      const effectiveGoldEvent = carriedGoldEvent ?? goldEvent;
-      const goldEffect = bundledGold && effectiveGoldEvent
-        ? itemEventToEffect({ ...effectiveGoldEvent, reviewRequired: false })
-        : undefined;
-      const goldCondition = bundledGold && effectiveGoldEvent
-        ? { type: 'canCarry' as const, itemId: 'gold-crowns', ...(effectiveGoldEvent.quantity ? { quantity: effectiveGoldEvent.quantity } : {}) }
-        : undefined;
-      if (/\bboth\b/i.test(sourceText)) {
-        options = [
-          {
-            id: 'take-items',
-            label: `Take both ${selectableItems.map((event) => displayName(event.itemId)).join(' and ')}`,
-            conditions: selectableItems.flatMap((event) =>
-              event.type === 'addItem'
+      const otherEvents = unique.filter((event) => event.itemId !== 'gold-crowns');
+      if (goldEvent && otherEvents.length > 0) {
+        const shorthandGold = /\b(?:the\s+)?gold\b(?!\s+crowns?)/i.test(sourceText);
+        const effectiveGoldEvent = shorthandGold
+          ? [...events]
+              .reverse()
+              .find(
+                (event) =>
+                  event.itemId === 'gold-crowns' &&
+                  event.type === 'addItem' &&
+                  (event.quantity ?? 0) > 1,
+              ) ?? goldEvent
+          : goldEvent;
+        const goldInteraction: Interaction = {
+          id: `item-interaction-${index + 1}-gold`,
+          type: 'itemChoice',
+          prompt: `${sourceText} Gold Crowns are a separate choice.`,
+          selectionMode: 'single',
+          options: [
+            {
+              id: 'take-gold-crowns',
+              label: 'Take the Gold Crowns',
+              effects: [itemEventToEffect({ ...effectiveGoldEvent, reviewRequired: false })],
+            },
+            { id: 'leave-gold-crowns', label: 'Leave the Gold Crowns', effects: [] },
+          ],
+          reviewRequired: true,
+          sourceText,
+        };
+        const itemOptions = /\bboth\b/i.test(sourceText)
+          ? [{
+              id: 'take-items',
+              label: `Take both ${otherEvents.map((event) => displayName(event.itemId)).join(' and ')}`,
+              conditions: otherEvents.flatMap((event) =>
+                event.type === 'addItem'
+                  ? [{ type: 'canCarry' as const, itemId: event.itemId }]
+                  : [],
+              ),
+              effects: otherEvents.map((event) => itemEventToEffect({ ...event, reviewRequired: false })),
+            }]
+          : otherEvents.map((event) => ({
+              id: `take-${event.itemId}`,
+              label: `Take the ${displayName(event.itemId)}`,
+              conditions: event.type === 'addItem'
                 ? [{ type: 'canCarry' as const, itemId: event.itemId }]
                 : [],
-            ).concat(goldCondition ? [goldCondition] : []),
-            effects: selectableItems.map((event) =>
-              itemEventToEffect({ ...event, reviewRequired: false }),
-            ).concat(goldEffect ? [goldEffect] : []),
-          },
-        ];
+              effects: [itemEventToEffect({ ...event, reviewRequired: false })],
+            }));
+        const itemInteraction: Interaction = {
+          id: `item-interaction-${index + 1}-items`,
+          type: 'itemChoice',
+          prompt: sourceText,
+          selectionMode: 'single',
+          options: [...itemOptions, { id: 'leave-items', label: 'Leave the items', effects: [] }],
+          reviewRequired: true,
+          sourceText,
+        };
+        interactions.push(goldInteraction, itemInteraction);
+        continue;
+      }
+      if (/\bboth\b/i.test(sourceText)) {
+        options = [{
+          id: 'take-items',
+          label: `Take both ${unique.map((event) => displayName(event.itemId)).join(' and ')}`,
+          conditions: unique.flatMap((event) =>
+            event.type === 'addItem'
+              ? [{ type: 'canCarry' as const, itemId: event.itemId }]
+              : [],
+          ),
+          effects: unique.map((event) => itemEventToEffect({ ...event, reviewRequired: false })),
+        }];
       } else {
-        options = selectableItems.map((event) => ({
+        options = unique.map((event) => ({
           id: `take-${event.itemId}`,
           label: `Take the ${displayName(event.itemId)}`,
-          conditions:
-            event.type === 'addItem'
-              ? [{ type: 'canCarry' as const, itemId: event.itemId }, ...(goldCondition ? [goldCondition] : [])]
-              : [],
-          effects: [
-            itemEventToEffect({ ...event, reviewRequired: false }),
-            ...(goldEffect ? [goldEffect] : []),
-          ],
+          conditions: event.type === 'addItem'
+            ? [{ type: 'canCarry' as const, itemId: event.itemId }]
+            : [],
+          effects: [itemEventToEffect({ ...event, reviewRequired: false })],
         }));
       }
       options.push({ id: 'leave-items', label: 'Leave the items', effects: [] });

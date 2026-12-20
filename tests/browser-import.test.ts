@@ -132,7 +132,10 @@ describe('browser source import', () => {
       quantity: 1,
       location: 'beltPouch',
     });
-    expect(node.interactions?.[0].options).toContainEqual(
+    const goldInteractions = node.interactions?.filter((interaction) =>
+      interaction.options?.some((option) => option.id === 'take-gold-crowns'),
+    ) ?? [];
+    expect(goldInteractions[0]?.options).toContainEqual(
       expect.objectContaining({
         id: 'take-gold-crowns',
         effects: [
@@ -144,7 +147,7 @@ describe('browser source import', () => {
         ],
       }),
     );
-    expect(node.interactions?.[1].options).toContainEqual(
+    expect(goldInteractions[1]?.options).toContainEqual(
       expect.objectContaining({
         id: 'take-gold-crowns',
         effects: [
@@ -156,7 +159,10 @@ describe('browser source import', () => {
         ],
       }),
     );
-    expect(node.interactions?.[1].options).toContainEqual(
+    const swordInteraction = node.interactions?.find((interaction) =>
+      interaction.options?.some((option) => option.id === 'take-sword'),
+    );
+    expect(swordInteraction?.options).toContainEqual(
       expect.objectContaining({
         id: 'take-sword',
         effects: [expect.objectContaining({ type: 'addItem', itemId: 'sword' })],
@@ -203,12 +209,22 @@ describe('browser source import', () => {
     const node = result.adventure.nodes['section-1'];
 
     expect(node.effects).toEqual([]);
-    expect(node.interactions?.[0].options?.map((option) => option.id)).toEqual([
+    const goldInteraction = node.interactions?.find((interaction) =>
+      interaction.options?.some((option) => option.id === 'take-gold-crowns'),
+    );
+    const itemInteraction = node.interactions?.find((interaction) =>
+      interaction.options?.some((option) => option.id === 'take-dagger'),
+    );
+    expect(goldInteraction?.options?.map((option) => option.id)).toEqual([
+      'take-gold-crowns',
+      'leave-gold-crowns',
+    ]);
+    expect(itemInteraction?.options?.map((option) => option.id)).toEqual([
       'take-dagger',
       'take-spear',
       'leave-items',
     ]);
-    expect(node.interactions?.[0].options?.[0].effects).toContainEqual(
+    expect(goldInteraction?.options?.[0].effects).toContainEqual(
       expect.objectContaining({ type: 'addItem', itemId: 'gold-crowns', quantity: 6 }),
     );
   });
