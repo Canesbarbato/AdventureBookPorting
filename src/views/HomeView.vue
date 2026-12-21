@@ -151,9 +151,7 @@ async function handleAdventureFileUpload(event: Event) {
         </span>
         <h1 class="hero-title">Chronicle Engine</h1>
         <p class="muted-text" style="max-width: 62ch; margin-bottom: 0">
-          Mobile-first branching narrative engine with Book 1 Kai Disciplines, carrying-location
-          Action Chart inventory, Combat Results Table, persistent browser saves, and Standard or
-          Hard permadeath modes.
+          Choose an adventure, create your hero and begin your journey. Your choices shape the story.
         </p>
         <p class="small-text legal-notice">
           Independent educational project. Sourcebook text and illustrations are not included in
@@ -162,9 +160,6 @@ async function handleAdventureFileUpload(event: Event) {
       </div>
 
       <div class="hero-actions">
-        <button type="button" class="btn" @click="router.push({ name: 'layout-concept' })">
-          Explore 4 new layouts
-        </button>
         <button
           type="button"
           class="btn btn-primary"
@@ -172,10 +167,6 @@ async function handleAdventureFileUpload(event: Event) {
           @click="startNew"
         >
           New Adventure
-        </button>
-
-        <button type="button" class="btn" @click="router.push({ name: 'story-creator' })">
-          Story Creator
         </button>
 
         <button
@@ -194,7 +185,13 @@ async function handleAdventureFileUpload(event: Event) {
         >
           Saved Games ({{ store.saves.length }})
         </button>
+        <button type="button" class="btn btn-ghost" @click="router.push({ name: 'story-creator' })">
+          Story Creator
+        </button>
       </div>
+      <button type="button" class="concept-link" @click="router.push({ name: 'layout-concept' })">
+        Explore layout concepts <span aria-hidden="true">→</span>
+      </button>
 
       <p v-if="store.errorMessage" class="error-banner" role="alert">
         {{ store.errorMessage }}
@@ -339,6 +336,7 @@ async function handleAdventureFileUpload(event: Event) {
           type="button"
           class="adventure-card"
           :class="{ selected: adv.id === store.selectedAdventureId }"
+          :aria-pressed="adv.id === store.selectedAdventureId"
           @click="store.selectAdventure(adv.id)"
         >
           <div class="row-wrap" style="justify-content: space-between; width: 100%">
@@ -381,15 +379,28 @@ async function handleAdventureFileUpload(event: Event) {
 .hero-panel {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  background: radial-gradient(circle at top right, rgba(113, 197, 138, 0.12), transparent 55%),
-    var(--bg-surface);
+  gap: 1rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  background: radial-gradient(circle at top right, rgba(92, 161, 113, 0.13), transparent 55%),
+    linear-gradient(145deg, #172f25, #0d1e18);
 }
+
+.concept-link {
+  align-self: flex-start;
+  padding: .25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: .85rem;
+  cursor: pointer;
+}
+.concept-link:hover { color: var(--accent-gold-hover); }
 
 .hero-title {
   font-family: var(--font-story);
   font-size: clamp(1.85rem, 4vw, 2.5rem);
   margin: 0;
+  line-height: 1.1;
 }
 
 .legal-notice {
@@ -483,8 +494,8 @@ async function handleAdventureFileUpload(event: Event) {
   gap: 0.25rem;
   padding: 1rem;
   border-radius: 4px;
-  border: 3px double #71947b;
-  background: linear-gradient(180deg, #234438, #142d24);
+  border: 1px solid #527362;
+  background: #162e24;
   color: #eff8e9;
   box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
   cursor: pointer;
@@ -499,7 +510,8 @@ async function handleAdventureFileUpload(event: Event) {
 
 .adventure-card.selected {
   border-color: #a9e3b2;
-  box-shadow: 0 0 0 1px rgba(230, 184, 96, 0.38), 0 4px 12px rgba(0, 0, 0, 0.25);
+  background: #234537;
+  box-shadow: inset 3px 0 #a9e3b2, 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .adventure-card .adv-title {
@@ -525,7 +537,7 @@ async function handleAdventureFileUpload(event: Event) {
 .empty-adventures {
   padding: 1rem;
   border-radius: 4px;
-  border: 1px dashed #80633c;
+  border: 1px dashed var(--border-subtle);
   background: var(--bg-canvas);
 }
 

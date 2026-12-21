@@ -248,7 +248,7 @@ function beginAdventure() {
       <section class="creation-board">
         <header class="creation-heading">
           <div class="heading-copy">
-            <span class="heading-kicker">Flight from the Dark · Kai Initiate</span>
+            <span class="heading-kicker">{{ adventure.title }} · Kai Initiate</span>
             <h1>Create Character</h1>
           </div>
           <button type="button" class="cancel-button" @click="router.push({ name: 'home' })">
@@ -257,7 +257,8 @@ function beginAdventure() {
         </header>
 
         <section class="identity-layout" aria-label="Character identity">
-          <div class="portrait-placeholder" role="img" aria-label="Hand-drawn portrait of a hooded adventurer">
+          <div class="portrait-placeholder" aria-hidden="true">
+            <AssetIcon name="hero" :size="104" />
           </div>
           <div class="identity-field">
             <label for="char-name">Character Name</label>
@@ -1567,4 +1568,25 @@ function beginAdventure() {
 .discipline-copy strong { font-size: 1rem; }
 .discipline-copy > span { font-size: 0.85rem; }
 
+
+/* Match the shared dark-stone surfaces while keeping the pixel-art details. */
+.creation-board { background: #101f1a; border: 1px solid #527362; outline: none; box-shadow: 0 3px 0 #07100d; }
+.creation-heading, .identity-field, .discipline-card, .equipment-slot, .mode-card {
+  background: #172f25; border: 1px solid #527362; box-shadow: 0 2px 0 #09140f;
+}
+.discipline-card.selected, .mode-card.selected { background: #244b36; border-color: #a9e3b2; box-shadow: inset 3px 0 #a9e3b2; }
+.section-heading { border-color: #527362; }
+.discipline-card { align-items: center; }
+.discipline-copy > span { display: block; overflow: visible; -webkit-line-clamp: unset; line-height: 1.4; }
+.selected-mark { color: #d6f7d8; }
+.portrait-placeholder { background: #101f1a; border: 1px solid #527362; outline: none; }
+.attribute-footer button, .equipment-slot button, .roll-all-button, .weaponskill-controls button {
+  color: #eff8e9; background: #254c38; border-color: #70927a;
+}
+.attribute-footer button:hover:not(:disabled), .equipment-slot button:hover:not(:disabled),
+.roll-all-button:hover:not(:disabled), .weaponskill-controls button:hover:not(:disabled) { background: #35694b; }
+@media (max-width: 640px) {
+  .discipline-grid { grid-template-columns: 1fr; }
+  .discipline-card { padding: .7rem; }
+}
 </style>
