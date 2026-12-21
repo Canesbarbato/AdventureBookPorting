@@ -17,6 +17,21 @@ import {
 import { sourceBundleFromZip } from '../src/services/browserImport/zipAdapter';
 
 describe('browser source import', () => {
+  it('preserves sequential opponents and paired combat entries', async () => {
+    const result = await parseSourceBundle({ sourceType: 'files', files: [
+      sourceFile('sect1.htm', '<html><body><div class="maintext"><h3>1</h3><p>You must fight them one at a time.</p><p class="combat">Giak 1: COMBAT SKILL 13 ENDURANCE 10</p><p class="combat">Giak 2: COMBAT SKILL 12 ENDURANCE 10</p><p class="choice">If you win, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>'),
+      sourceFile('sect2.htm', '<html><body><div class="maintext"><h3>2</h3><p>You must fight the guards two at a time.</p><p class="combat">Guards 1 and 2: COMBAT SKILL 20 ENDURANCE 32</p><p class="combat">Guards 3 and 4: COMBAT SKILL 18 ENDURANCE 32</p><p>If you lose any ENDURANCE points, turn immediately to 1.</p><p class="choice">If you win, <a href="sect1.htm">turn to 1</a>.</p></div></body></html>'),
+    ] });
+    expect(result.adventure.nodes['section-1'].combat).toMatchObject({
+      groupSize: 1,
+      subsequentEnemies: [{ name: 'Giak 2', combatSkill: 12, endurance: 10 }],
+    });
+    expect(result.adventure.nodes['section-2'].combat).toMatchObject({
+      groupSize: 2,
+      subsequentEnemies: [{ name: 'Guards 3 and 4', combatSkill: 18, endurance: 32 }],
+      specialRules: [expect.stringContaining('lose any ENDURANCE')],
+    });
+  });
   it('parses sections, choices, combat, and image references without network access', async () => {
     const result = await parseSourceBundle({
       sourceType: 'folder',

@@ -278,7 +278,7 @@ export async function parseSourceBundle(
         }
         warnings.push({
           severity: 'warning',
-          code: 'MANUAL_CONDITION_REVIEW',
+          code: 'UNRESOLVED_CHOICE_TARGET',
           message: `A choice has no resolvable numbered destination: "${text}".`,
           nodeId: parsed.nodeId,
         });
@@ -393,14 +393,10 @@ export async function parseSourceBundle(
 
     if (combats.length > 0) {
       const [primary, ...additional] = combats;
-      if (additional.length > 0) {
-        warnings.push({
-          severity: 'warning',
-          code: 'MULTIPLE_ENEMIES',
-          message: `Section ${parsed.sectionId} lists ${combats.length} enemies; only the first was added to the encounter.`,
-          nodeId: parsed.nodeId,
-        });
-      }
+      const specialRules = narrative.filter((line) =>
+        /\b(?:carry over|already inflicted|if you lose any endurance|six rounds|seven rounds|first guard|subsequent combats|duration of (?:this|the) (?:fight|combat)|cannot evade)\b/i.test(line),
+      );
+      const groupSize = /\bfight (?:the\s+\w+\s+)?two at a time\b/i.test(prose) ? 2 : 1;
       const victoryChoice = choices.find((choice) => !/\bevade\b/i.test(choice.label));
       const evasionChoice = choices.find((choice) => /\bevade\b/i.test(choice.label));
       if (victoryChoice || choices.length > 0) {
@@ -412,6 +408,13 @@ export async function parseSourceBundle(
             endurance: primary.endurance,
             ...(mindblastImmune ? { immunities: ['mindblast'] } : {}),
           },
+          ...(additional.length ? { subsequentEnemies: additional.map((enemy, index) => ({
+            id: `enemy-section-${parsed.sectionId}-${index + 2}`,
+            ...enemy,
+            ...(mindblastImmune ? { immunities: ['mindblast'] } : {}),
+          })) } : {}),
+          ...(additional.length ? { groupSize } : {}),
+          ...(specialRules.length ? { specialRules } : {}),
           victoryTarget: victoryChoice?.target ?? choices[0].target,
           evasionAllowed: Boolean(evasionChoice),
           ...(evasionChoice ? { evasionTarget: evasionChoice.target } : {}),
@@ -429,7 +432,7 @@ export async function parseSourceBundle(
     if (/random number table/i.test(prose) && !diceCheck) {
       warnings.push({
         severity: 'info',
-        code: 'MANUAL_CONDITION_REVIEW',
+        code: 'UNRESOLVED_RANDOM_TABLE',
         message: `Section ${parsed.sectionId} refers to the Random Number Table without parseable range choices.`,
         nodeId: parsed.nodeId,
       });

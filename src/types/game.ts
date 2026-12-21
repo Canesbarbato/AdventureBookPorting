@@ -229,6 +229,7 @@ export interface CombatRound {
 export interface CombatState {
   enemyId: string;
   enemy: EnemyDefinition;
+  remainingEnemies?: EnemyDefinition[];
   playerEndurance: number;
   enemyEndurance: number;
   round: number;
@@ -297,6 +298,11 @@ export interface NumberedPuzzle {
 
 export interface CombatEncounter {
   enemy: EnemyDefinition;
+  /** Subsequent opponents, fought in source order after the first enemy. */
+  subsequentEnemies?: EnemyDefinition[];
+  /** Source instructions that require special handling across combat rounds or sections. */
+  specialRules?: string[];
+  groupSize?: number;
   victoryTarget: string;
   defeatTarget?: string;
   evasionAllowed?: boolean;

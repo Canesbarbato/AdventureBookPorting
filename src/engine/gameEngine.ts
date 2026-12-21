@@ -519,6 +519,23 @@ export class GameEngine {
     }
 
     if (resolution.combat.status === 'victory') {
+      const [nextEnemy, ...remainingEnemies] = resolution.combat.remainingEnemies ?? [];
+      if (nextEnemy) {
+        const freshCombat = initCombatState({
+          enemy: nextEnemy,
+          subsequentEnemies: remainingEnemies,
+          victoryTarget: resolution.combat.victoryTargetNodeId,
+          ...(resolution.combat.defeatTargetNodeId ? { defeatTarget: resolution.combat.defeatTargetNodeId } : {}),
+          evasionAllowed: resolution.combat.evasionAllowed,
+          ...(resolution.combat.evasionTargetNodeId ? { evasionTarget: resolution.combat.evasionTargetNodeId } : {}),
+          evasionAfterRounds: resolution.combat.evasionAfterRounds,
+        }, resolution.character);
+        return this.recordPreviousState({
+          ...nextState,
+          combat: { ...freshCombat, history: resolution.combat.history },
+          eventLog: [...nextState.eventLog, `Defeated ${resolution.combat.enemy.name}. ${nextEnemy.name} attacks next.`],
+        }, state);
+      }
       return this.recordPreviousState(
         this.enterNode(
           { ...nextState, combat: null },

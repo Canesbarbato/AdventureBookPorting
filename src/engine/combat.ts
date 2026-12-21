@@ -93,6 +93,7 @@ export function initCombatState(
   return {
     enemyId: encounter.enemy.id,
     enemy: { ...encounter.enemy },
+    ...(encounter.subsequentEnemies?.length ? { remainingEnemies: encounter.subsequentEnemies.map((enemy) => ({ ...enemy })) } : {}),
     playerEndurance: character.endurance.current,
     enemyEndurance: encounter.enemy.endurance,
     round: 0,

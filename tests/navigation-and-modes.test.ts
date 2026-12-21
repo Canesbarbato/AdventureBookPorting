@@ -40,6 +40,32 @@ function startNode(choices: StoryNode['choices']): StoryNode {
 }
 
 describe('Adventure navigation and game modes', () => {
+  it('fights every enemy before following the victory destination', () => {
+    const engine = new GameEngine(
+      new DiceService({ rng: createOutcomeRng([9, 9], 0, 9) }),
+      new SaveStorageService(new MemoryStorage()),
+    );
+    const data = adventure({
+      start: startNode([{ id: 'fight', label: 'Fight', target: 'combat' }]),
+      combat: {
+        id: 'combat', title: 'Two foes', text: ['Fight in order.'], choices: [],
+        combat: {
+          enemy: { id: 'first', name: 'First', combatSkill: 1, endurance: 1 },
+          subsequentEnemies: [{ id: 'second', name: 'Second', combatSkill: 1, endurance: 1 }],
+          victoryTarget: 'end',
+        },
+      },
+      end: { id: 'end', title: 'End', text: ['Won.'], choices: [], ending: 'victory' },
+    });
+    const entered = engine.chooseOption(engine.startAdventure(data, createTestCharacter()), 'fight');
+    const afterFirst = engine.fightCombatRound(entered);
+    expect(afterFirst.currentNodeId).toBe('combat');
+    expect(afterFirst.combat?.enemy.id).toBe('second');
+    expect(afterFirst.combat?.status).toBe('active');
+    const afterSecond = engine.fightCombatRound(afterFirst);
+    expect(afterSecond.currentNodeId).toBe('end');
+    expect(afterSecond.combat).toBeNull();
+  });
   it('heals after leaving a non-combat section, even when the next section starts combat', () => {
     const engine = new GameEngine(
       new DiceService(),
