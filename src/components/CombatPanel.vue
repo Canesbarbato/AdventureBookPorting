@@ -29,6 +29,7 @@ const canUsePsiSurge = computed(
 
 <template>
   <section class="panel combat-panel" aria-label="Combat encounter">
+    <div class="combat-art" aria-hidden="true"></div>
     <div class="panel-header">
       <h3 class="panel-title">Combat Encounter</h3>
       <span class="badge badge-danger">Round {{ combat.round }}</span>
@@ -120,6 +121,15 @@ const canUsePsiSurge = computed(
 </template>
 
 <style scoped>
+.combat-art {
+  width: 100%;
+  aspect-ratio: 1.65;
+  max-height: 15rem;
+  margin-bottom: .85rem;
+  background: #1d1219 url('../assets/pixel-ui/red-scene-frame.png') center / contain no-repeat;
+  image-rendering: pixelated;
+}
+
 .combat-panel {
   border: 3px double #bb7864;
   border-radius: 0;

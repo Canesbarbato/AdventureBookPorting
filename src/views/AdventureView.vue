@@ -172,7 +172,6 @@ function toggleDebugMode() {
 
             <div v-if="!node.illustrations?.length" class="pixel-scene" aria-hidden="true">
               <span class="pixel-scene-moon">✦</span>
-              <span class="pixel-scene-caption">THE CHRONICLE CONTINUES</span>
             </div>
 
             <section
@@ -352,6 +351,7 @@ function toggleDebugMode() {
         <aside class="utility-column" aria-label="Adventure utilities">
           <details class="utility-drawer">
             <summary>
+              <span class="utility-icon" aria-hidden="true"></span>
               <span>Action Chart & Tools</span>
               <span class="utility-drawer-hint">Inventory · dice · log</span>
             </summary>
@@ -459,24 +459,16 @@ function toggleDebugMode() {
   min-height: clamp(12rem, 38vw, 23rem);
   place-items: center;
   overflow: hidden;
-  border: 4px ridge #8baa96;
-  background:
-    linear-gradient(180deg, transparent 55%, #101d1a 56%),
-    repeating-linear-gradient(90deg, transparent 0 32px, #1d3530 32px 36px),
-    repeating-linear-gradient(0deg, #29463e 0 22px, #182b26 22px 26px);
+  border: 0;
+  background: #101d1a url('../assets/pixel-ui/green-scene-frame.png') center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 
 .pixel-scene-moon { color: #ccebd4; font-size: 4rem; text-shadow: 0 0 24px #91d6aa; }
-.pixel-scene-caption {
-  position: absolute;
-  bottom: .75rem;
-  color: #d3ddd7;
-  font: 700 .7rem/1.3 ui-monospace, monospace;
-  letter-spacing: .12em;
-}
-
 .pixel-adventure .story-page .story-prose {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 24px solid transparent;
+  border-image: url('../assets/pixel-ui/green-story-panel.png') 180 fill / 24px / 0 stretch;
   color: #f5efdf;
   font-family: Georgia, serif;
   font-size: clamp(1.05rem, 2vw, 1.2rem);
@@ -752,6 +744,15 @@ function toggleDebugMode() {
   color: var(--accent-gold);
   font-family: var(--font-story);
   font-weight: 700;
+}
+
+.utility-icon {
+  display: inline-block;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  background: url('../assets/pixel-ui/backpack-icon.png') center / contain no-repeat;
+  image-rendering: pixelated;
 }
 
 .utility-drawer > summary::-webkit-details-marker {
