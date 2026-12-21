@@ -558,4 +558,8 @@ async function handleAdventureFileUpload(event: Event) {
   background: var(--accent-emerald-bg);
   color: #b2ebd0;
 }
+@media (max-width: 640px) {
+  .hero-panel { border: 0; box-shadow: none; padding: 1.25rem 0; background: transparent; }
+  .progression-check-grid { grid-template-columns: 1fr; }
+}
 </style>

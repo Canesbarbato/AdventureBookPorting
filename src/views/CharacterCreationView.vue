@@ -1586,7 +1586,14 @@ function beginAdventure() {
 .attribute-footer button:hover:not(:disabled), .equipment-slot button:hover:not(:disabled),
 .roll-all-button:hover:not(:disabled), .weaponskill-controls button:hover:not(:disabled) { background: #35694b; }
 @media (max-width: 640px) {
-  .discipline-grid { grid-template-columns: 1fr; }
+  .creation-board { border: 0; background: transparent; box-shadow: none; padding: .5rem 0; }
+  .creation-heading { border: 0; background: transparent; box-shadow: none; }
+  .identity-layout, .attribute-grid, .discipline-grid, .equipment-grid, .mode-grid { grid-template-columns: 1fr; }
+  .identity-layout { justify-items: stretch; }
+  .portrait-placeholder { min-height: 110px; }
+  .identity-field, .equipment-slot { border: 0; box-shadow: none; }
+  .section-heading { border: 0; padding-bottom: 1.5rem; background: url('/assets/pixel-ui/green-divider.svg') center bottom / min(100%, 28rem) 1.1rem no-repeat; }
   .discipline-card { padding: .7rem; }
+  .attribute-footer button { min-height: 44px; }
 }
 </style>

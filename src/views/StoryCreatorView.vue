@@ -88,5 +88,5 @@ textarea { resize: vertical; }
 .badge-danger { color: #ffcaca; border-color: var(--accent-crimson); }
 .badge-success { color: #c4dfad; border-color: var(--accent-emerald); }
 @media (max-width: 900px) { .creator-layout { grid-template-columns: 200px minmax(0, 1fr); } .creator-validation { grid-column: 1 / -1; position: static; } }
-@media (max-width: 640px) { .creator-layout { display: flex; flex-direction: column; } .creator-sidebar, .creator-validation { position: static; width: 100%; } .form-grid, .choice-row { grid-template-columns: 1fr; } .wide { grid-column: auto; } .choice-row .btn { justify-self: end; } }
+@media (max-width: 640px) { .creator-layout { display: flex; flex-direction: column; } .creator-sidebar, .creator-validation { position: static; width: 100%; } .form-grid, .choice-row, .inline-row { grid-template-columns: 1fr; } .wide { grid-column: auto; } .choice-row .btn { justify-self: end; } }
 </style>

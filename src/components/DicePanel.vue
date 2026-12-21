@@ -131,4 +131,5 @@ const emit = defineEmits<{
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+@media (max-width: 640px) { .dice-controls { grid-template-columns: 1fr; } }
 </style>
