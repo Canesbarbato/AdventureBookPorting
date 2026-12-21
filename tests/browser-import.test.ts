@@ -399,6 +399,30 @@ describe('browser source import', () => {
     expect(() => normalizeSourcePath('../outside.xhtml')).toThrow(/Unsafe source path/);
   });
 
+  it('produces equivalent story and diagnostics from folder and EPUB inputs', async () => {
+    const pages = [
+      ['title.htm', '<html><body><header><h1>Parity Book</h1><h2>Test Author</h2></header></body></html>'],
+      ['sect1.htm', '<html><body><div class="maintext"><h3>1</h3><p>You find a sword.</p><p class="choice">Continue, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>'],
+      ['sect2.htm', '<html><body><div class="maintext"><h3>2</h3><p class="combat">First: COMBAT SKILL 10 ENDURANCE 8</p><p class="combat">Second: COMBAT SKILL 11 ENDURANCE 9</p><p class="choice">If you win, <a href="sect3.htm">turn to 3</a>.</p></div></body></html>'],
+      ['sect3.htm', '<html><body><div class="maintext"><h3>3</h3><p>The end.</p></div></body></html>'],
+    ] as const;
+    const zip = new JSZip();
+    zip.file('META-INF/container.xml', '<container><rootfiles><rootfile full-path="OEBPS/content.opf"/></rootfiles></container>');
+    zip.file('OEBPS/content.opf', `<package><manifest>${pages.map(([name], index) => `<item id="p${index}" href="${name}" media-type="application/xhtml+xml"/>`).join('')}</manifest><spine>${pages.slice(1).map((_, index) => `<itemref idref="p${index + 1}"/>`).join('')}</spine></package>`);
+    for (const [name, content] of pages) zip.file(`OEBPS/${name}`, content);
+    const epub = await sourceBundleFromEpub(new File([await zip.generateAsync({ type: 'blob' })], 'parity.epub'));
+    const folder: SourceBundle = {
+      sourceType: 'folder',
+      files: pages.map(([name, content]) => sourceFile(`OEBPS/${name}`, content)),
+    };
+    const fromFolder = await parseSourceBundle(folder);
+    const fromEpub = await parseSourceBundle(epub);
+    expect(fromEpub.adventure.nodes).toEqual(fromFolder.adventure.nodes);
+    expect(fromEpub.adventure.title).toBe(fromFolder.adventure.title);
+    expect(fromEpub.adventure.author).toBe(fromFolder.adventure.author);
+    expect(fromEpub.warnings).toEqual(fromFolder.warnings);
+  });
+
   it('creates local file bundles and ignores unsupported file types', async () => {
     const file = new File(
       [`<html><body><h3>1</h3><p>Start.</p></body></html>`],
