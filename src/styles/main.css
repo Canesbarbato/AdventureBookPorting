@@ -442,15 +442,15 @@ textarea:focus-visible {
 /* Pixel-art caps provide section boundaries; focus outlines remain visible. */
 .app-shell, .app-shell * { border: 0 !important; }
 .panel, .creation-board, .adventure-topbar { outline: none; }
-.panel, .creation-board { position: relative; padding-block: 3.25rem !important; }
+.panel, .creation-board { position: relative; padding-block: clamp(3rem, 7vw, 5.5rem) !important; }
 .panel::before, .panel::after, .creation-board::before, .creation-board::after {
   content: ''; position: absolute; z-index: 1; pointer-events: none;
-  left: 0; right: 0; height: 2.5rem;
+  left: 0; right: 0; height: clamp(2.5rem, 7vw, 5rem);
   background-repeat: no-repeat; background-position: center; background-size: 100% auto;
   image-rendering: pixelated;
 }
-.panel::before, .creation-board::before { top: 0; background-image: url('../assets/pixel-ui/frame-top.png'); }
-.panel::after, .creation-board::after { bottom: 0; background-image: url('../assets/pixel-ui/frame-bottom.png'); }
+.panel::before, .creation-board::before { top: 0; background-image: url('../assets/pixel-ui/section-frame-top.png'); }
+.panel::after, .creation-board::after { bottom: 0; background-image: url('../assets/pixel-ui/section-frame-bottom.png'); }
 @media (max-width: 640px) {
   .panel, .creation-board { padding-block: 2.5rem !important; }
   .panel::before, .panel::after, .creation-board::before, .creation-board::after { height: 2rem; }
