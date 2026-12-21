@@ -17,6 +17,16 @@ import {
 import { sourceBundleFromZip } from '../src/services/browserImport/zipAdapter';
 
 describe('browser source import', () => {
+  it('ignores the editorial footnote in Flight from the Dark EPUB section 349', async () => {
+    const result = await parseSourceBundle({ sourceType: 'epub', files: [
+      sourceFile('OEBPS/sect349.html', '<html><head><title>Flight from the Dark: 349</title></head><body><div id="body"><h3>349</h3><p>You thank him, place the chain around your neck, and slip the Crystal Star<sup>4</sup> inside your shirt. (Remember to mark this on your Action Chart.)</p><p class="choice"><a href="sect293.html">Turn to 293</a>.</p><div id="footnotes"><p>[4] Later books assume that you keep the Crystal Star Pendant. You may decide whether or not to keep the Pendant.</p></div></div></body></html>'),
+      sourceFile('OEBPS/sect293.html', '<html><body><h3>293</h3><p>Continue.</p></body></html>'),
+    ] });
+    const node = result.adventure.nodes['section-349'];
+    expect(node.effects).toContainEqual({ type: 'addItem', itemId: 'crystal-star-pendant', quantity: 1, location: 'specialItems', actionChart: true });
+    expect(node.interactions).toEqual([]);
+    expect(node.text.join(' ')).not.toContain('Later books assume');
+  });
   it('preserves sequential opponents and paired combat entries', async () => {
     const result = await parseSourceBundle({ sourceType: 'files', files: [
       sourceFile('sect1.htm', '<html><body><div class="maintext"><h3>1</h3><p>You must fight them one at a time.</p><p class="combat">Giak 1: COMBAT SKILL 13 ENDURANCE 10</p><p class="combat">Giak 2: COMBAT SKILL 12 ENDURANCE 10</p><p class="choice">If you win, <a href="sect2.htm">turn to 2</a>.</p></div></body></html>'),

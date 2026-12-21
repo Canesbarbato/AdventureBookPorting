@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
+import JSZip from 'jszip';
 import { auditAdventureGraph } from '../src/services/adventureLoader';
 import { parseSourceBundle } from '../src/services/browserImport/semanticParser';
 import type { SourceFile } from '../src/services/browserImport/sourceBundle';
@@ -25,6 +26,17 @@ for (const book of books) {
     })),
   );
   const parsed = await parseSourceBundle({ sourceType: 'folder', files });
+  const zip = await JSZip.loadAsync(await readFile(join('sourceBook/project-aon/zips', `${book}.zip`)));
+  const archiveFiles: SourceFile[] = await Promise.all(Object.values(zip.files)
+    .filter((entry) => !entry.dir && /\.(?:html?|xhtml|png|jpe?g|gif|webp)$/i.test(entry.name))
+    .map(async (entry) => ({
+      path: entry.name.split('/').at(-1) ?? entry.name,
+      mimeType: /\.(?:html?|xhtml)$/i.test(entry.name) ? 'application/xhtml+xml' : `image/${entry.name.split('.').at(-1)?.toLowerCase() === 'jpg' ? 'jpeg' : entry.name.split('.').at(-1)?.toLowerCase()}`,
+      data: await entry.async('arraybuffer'),
+    })));
+  const archived = await parseSourceBundle({ sourceType: 'zip', files: archiveFiles });
+  expect(archived.adventure.nodes, `${book} nodes differ between ZIP and folder`).toEqual(parsed.adventure.nodes);
+  expect(archived.warnings, `${book} diagnostics differ between ZIP and folder`).toEqual(parsed.warnings);
   const graph = auditAdventureGraph(parsed.adventure);
   report.push({
     book,
