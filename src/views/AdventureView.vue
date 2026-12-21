@@ -456,17 +456,30 @@ function toggleDebugMode() {
 
 .pixel-scene-moon { color: #ccebd4; font-size: 4rem; text-shadow: 0 0 24px #91d6aa; }
 .pixel-adventure .story-page .story-prose {
-  padding: clamp(1.5rem, 5vw, 3rem);
-  border: 24px solid transparent;
-  border-image-source: url('../assets/pixel-ui/green-story-panel.png');
-  border-image-slice: 180 fill;
-  border-image-width: 24px;
-  border-image-repeat: stretch repeat;
+  position: relative;
+  padding: 3.5rem clamp(1.4rem, 5vw, 3rem);
+  border-left: 4px double #6f927c;
+  border-right: 4px double #6f927c;
+  background: #0b201a;
   color: #f5efdf;
   font-family: Georgia, serif;
   font-size: clamp(1.05rem, 2vw, 1.2rem);
   line-height: 1.7;
 }
+.pixel-adventure .story-page .story-prose::before,
+.pixel-adventure .story-page .story-prose::after {
+  content: '';
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  height: 45px;
+  background-image: url('../assets/pixel-ui/green-story-panel.png');
+  background-size: 100% auto;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.pixel-adventure .story-page .story-prose::before { top: 0; background-position: center top; }
+.pixel-adventure .story-page .story-prose::after { bottom: 0; background-position: center bottom; }
 
 .pixel-adventure .event-stack {
   border: 1px solid #648c7c;
@@ -492,6 +505,24 @@ function toggleDebugMode() {
 
 .pixel-adventure .story-page .choice-btn:disabled { color: #b7b9b9; opacity: .7; }
 .pixel-adventure .story-page .choice-hint { color: #e0d9c4; }
+.pixel-adventure .story-page .dice-check-box {
+  border-color: #71947b;
+  background: #17352a;
+  color: #f0f7ea;
+}
+.pixel-adventure .story-page .ending-box { color: #f0f7ea; }
+.pixel-adventure .dice-outcome-card {
+  border-color: #71947b;
+  background: #19372b;
+}
+.pixel-adventure .dice-outcome-card h2,
+.pixel-adventure .dice-outcome-card p,
+.pixel-adventure .dice-outcome-card .small-text { color: #f0f7ea; }
+.pixel-adventure .dice-outcome-roll {
+  border-color: #91b99a;
+  background: #10261c;
+  color: #f0f7ea;
+}
 
 @media (max-width: 640px) {
   .pixel-adventure .adventure-topbar { align-items: stretch; }

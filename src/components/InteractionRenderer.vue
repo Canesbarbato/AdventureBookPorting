@@ -228,18 +228,16 @@ function confirmChoice(): void {
   display: grid;
   gap: 0.75rem;
   padding: clamp(1rem, 4vw, 1.4rem);
-  border: 3px double #6f4b2d;
-  outline: 1px solid rgba(208, 164, 92, 0.3);
+  border: 3px double #71947b;
+  outline: 1px solid rgba(154, 207, 165, 0.3);
   outline-offset: -7px;
-  background:
-    repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, #d6bd93, #b99a6b);
-  color: #38281b;
+  background: linear-gradient(180deg, #18372b, #0d211a);
+  color: #f0f7ea;
 }
 
 .interaction-kicker {
   margin: 0;
-  color: #74532f;
+  color: #b7dfbb;
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
@@ -256,7 +254,7 @@ function confirmChoice(): void {
 .interaction-review,
 .interaction-disabled-reason {
   margin: 0;
-  color: #684321;
+  color: #c9dbc9;
   font-size: 0.88rem;
 }
 
@@ -276,23 +274,23 @@ function confirmChoice(): void {
   width: 100%;
   min-height: 3.25rem;
   padding: 0.8rem 1rem;
-  border: 2px solid #6f4b2d;
+  border: 2px solid #71947b;
   border-radius: 4px;
-  background: rgba(249, 234, 205, 0.46);
-  color: #332419;
+  background: #193b2e;
+  color: #f2f7e9;
   text-align: left;
   font: inherit;
   cursor: pointer;
 }
 
 .interaction-option.selected {
-  border-color: #9c3d35;
-  box-shadow: inset 0 0 0 2px rgba(156, 61, 53, 0.18);
-  background: #e2c89b;
+  border-color: #b6e6b9;
+  box-shadow: inset 0 0 0 2px rgba(182, 230, 185, 0.2);
+  background: #2c6044;
 }
 
 .interaction-option:disabled {
-  color: #705b42;
+  color: #b4c6b3;
   opacity: 0.58;
   cursor: not-allowed;
 }
@@ -305,18 +303,18 @@ function confirmChoice(): void {
   display: grid;
   gap: 0.35rem;
   padding: 0.75rem;
-  border: 1px solid rgba(111, 75, 45, 0.55);
-  background: rgba(249, 234, 205, 0.34);
+  border: 1px solid #71947b;
+  background: #142c22;
 }
 
 .gold-resolution input {
   width: 100%;
   min-height: 2.8rem;
   padding: 0.6rem;
-  border: 1px solid #6f4b2d;
+  border: 1px solid #71947b;
   border-radius: 3px;
-  background: #f0dfbf;
-  color: #332419;
+  background: #e3f0e2;
+  color: #11251a;
   font: inherit;
 }
 

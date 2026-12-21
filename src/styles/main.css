@@ -302,7 +302,7 @@ textarea {
   display: block;
   font-size: 0.875rem;
   font-weight: 600;
-  color: #d5c29c;
+  color: #d0e4d1;
   margin-bottom: 0.35rem;
 }
 
@@ -312,14 +312,14 @@ textarea {
   min-height: 44px;
   padding: 0.55rem 0.8rem;
   border-radius: var(--radius-sm);
-  border: 1px solid #876743;
-  background: linear-gradient(180deg, #d6bd93, #b99a6b);
-  color: #332419;
+  border: 1px solid #7da68a;
+  background: #e4eee0;
+  color: #10251a;
 }
 
 .text-input:focus,
 .select-input:focus {
-  outline: 2px solid #e4c47a;
+  outline: 2px solid #d5f7c9;
   border-color: var(--accent-gold);
 }
 
@@ -328,7 +328,7 @@ a:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #f2cf7d;
+  outline: 3px solid #d5f7c9;
   outline-offset: 2px;
 }
 

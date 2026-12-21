@@ -232,10 +232,8 @@ function itemName(id: string): string {
 .sheet-card {
   padding: 0.85rem;
   border-radius: 4px;
-  background:
-    radial-gradient(circle at 18% 50%, rgba(218, 164, 73, 0.13), transparent 38%),
-    linear-gradient(135deg, #3b2b1d, #211913);
-  border: 1px solid #8a6c42;
+  background: linear-gradient(135deg, #234438, #10241b);
+  border: 1px solid #71947b;
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -262,19 +260,17 @@ function itemName(id: string): string {
 .disc-item {
   padding: 0.75rem;
   border-radius: 4px;
-  border: 3px double #6f4b2d;
-  background:
-    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.025) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #d1b58a, #a9865b);
-  color: #332419;
+  border: 3px double #71947b;
+  background: linear-gradient(180deg, #234438, #142d24);
+  color: #eff8e9;
   box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
 }
 
 .disc-item strong {
-  color: #332419;
+  color: #eff8e9;
 }
 
 .disc-item .small-text {
-  color: #604932;
+  color: #c4d9c8;
 }
 </style>
