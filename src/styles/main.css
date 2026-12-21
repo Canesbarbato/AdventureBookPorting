@@ -435,6 +435,23 @@ textarea:focus-visible {
 @media (max-width: 640px) {
   .panel { border: 0; outline: 0; box-shadow: none; background: transparent; padding: .85rem 0; }
   .panel-header { border: 0; padding-bottom: 1.5rem; margin-bottom: .8rem;
-    background: url('/assets/pixel-ui/green-divider.svg') center bottom / min(100%, 28rem) 1.1rem no-repeat; }
+    background: none; }
   .page-container { padding-inline: 1rem; }
+}
+
+/* Pixel-art caps provide section boundaries; focus outlines remain visible. */
+.app-shell, .app-shell * { border: 0 !important; }
+.panel, .creation-board, .adventure-topbar { outline: none; }
+.panel, .creation-board { position: relative; padding-block: 3.25rem !important; }
+.panel::before, .panel::after, .creation-board::before, .creation-board::after {
+  content: ''; position: absolute; z-index: 1; pointer-events: none;
+  left: 0; right: 0; height: 2.5rem;
+  background-repeat: no-repeat; background-position: center; background-size: 100% auto;
+  image-rendering: pixelated;
+}
+.panel::before, .creation-board::before { top: 0; background-image: url('../assets/pixel-ui/frame-top.png'); }
+.panel::after, .creation-board::after { bottom: 0; background-image: url('../assets/pixel-ui/frame-bottom.png'); }
+@media (max-width: 640px) {
+  .panel, .creation-board { padding-block: 2.5rem !important; }
+  .panel::before, .panel::after, .creation-board::before, .creation-board::after { height: 2rem; }
 }

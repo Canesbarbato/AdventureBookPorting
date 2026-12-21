@@ -336,6 +336,6 @@ function isWorn(itemId: string): boolean {
 @media (max-width: 640px) {
   .provisions-row { grid-template-columns: 1fr; }
   .provision-chip, .item-row { border: 0; }
-  .inv-section { border: 0; padding-top: 1.5rem; background: url('/assets/pixel-ui/green-divider.svg') center top / min(100%, 28rem) 1rem no-repeat; }
+  .inv-section { border: 0; padding-top: 1.5rem; background: none; }
 }
 </style>

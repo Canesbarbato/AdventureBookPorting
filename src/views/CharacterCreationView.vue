@@ -1592,7 +1592,7 @@ function beginAdventure() {
   .identity-layout { justify-items: stretch; }
   .portrait-placeholder { min-height: 110px; }
   .identity-field, .equipment-slot { border: 0; box-shadow: none; }
-  .section-heading { border: 0; padding-bottom: 1.5rem; background: url('/assets/pixel-ui/green-divider.svg') center bottom / min(100%, 28rem) 1.1rem no-repeat; }
+  .section-heading { border: 0; padding-bottom: 1.5rem; background: none; }
   .discipline-card { padding: .7rem; }
   .attribute-footer button { min-height: 44px; }
 }
