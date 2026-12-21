@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useGameStore } from '@/stores/gameStore';
 
 const store = useGameStore();
 const route = useRoute();
 const router = useRouter();
+const menuOpen = ref(false);
+watch(() => route.fullPath, () => { menuOpen.value = false; });
 
 function goHome() {
   router.push({ name: 'home' });
@@ -23,7 +26,9 @@ function goCreator() {
 }
 
 function goAccessibleHome() {
-  router.push({ name: 'accessible-home' });
+  router.push(route.name === 'adventure'
+    ? { name: 'accessible-adventure', query: route.query }
+    : { name: 'accessible-home' });
 }
 </script>
 
@@ -35,7 +40,11 @@ function goAccessibleHome() {
         <span class="brand-title">Chronicle Engine</span>
       </button>
 
-      <nav class="header-nav" aria-label="Primary navigation">
+      <button type="button" class="menu-toggle" :aria-expanded="menuOpen" aria-controls="main-menu" aria-label="Toggle navigation menu" @click="menuOpen = !menuOpen" @keydown.esc="menuOpen = false">
+        <span aria-hidden="true">☰</span><span>Menu</span>
+      </button>
+      <nav id="main-menu" v-show="menuOpen" class="header-nav" aria-label="Primary navigation" @click="menuOpen = false" @keydown.esc="menuOpen = false">
+        <div id="adventure-menu-actions" class="adventure-menu-actions"></div>
         <button
           v-if="route.name !== 'story-creator'"
           type="button"
@@ -69,7 +78,7 @@ function goAccessibleHome() {
           Accessible mode
         </button>
         <button
-          v-if="route.name !== 'home'"
+          v-if="route.name !== 'home' && route.name !== 'adventure'"
           type="button"
           class="btn btn-sm btn-ghost"
           @click="goHome"
@@ -86,14 +95,14 @@ function goAccessibleHome() {
   position: sticky;
   top: 0;
   z-index: 20;
-  background:
-    linear-gradient(180deg, rgba(28, 17, 12, 0.98), rgba(15, 10, 8, 0.96));
+  background: linear-gradient(180deg, #102720, #081410);
   backdrop-filter: blur(8px);
-  border-bottom: 1px solid rgba(178, 123, 50, 0.82);
+  border-bottom: 1px solid #6c9980;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);
 }
 
 .header-inner {
+  position: relative;
   max-width: 1080px;
   margin: 0 auto;
   padding: 0.65rem 1rem;
@@ -148,20 +157,43 @@ function goAccessibleHome() {
 }
 
 .header-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem;
+  position: absolute;
+  top: 100%;
+  right: 1rem;
+  width: min(22rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 5rem);
+  overflow-y: auto;
+  display: grid;
+  gap: .45rem;
+  padding: .8rem;
+  border: 2px solid #789981;
+  background: #10251f;
+  box-shadow: 0 12px 24px #000b;
 }
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 48px;
+  padding: .5rem .85rem;
+  border: 1px solid #789981;
+  background: #193a30;
+  color: #f3f8e9;
+  cursor: pointer;
+}
+.menu-toggle span:first-child { font-size: 1.3rem; }
+.header-nav :deep(.adventure-menu-actions) { display: grid; gap: .45rem; }
+.header-nav :deep(.btn) { width: 100%; min-height: 48px; justify-content: flex-start; }
 
 @media (max-width: 640px) {
   .header-inner {
-    align-items: stretch;
+    align-items: center;
     padding: 0.55rem 0.75rem;
   }
 
   .brand-btn {
-    width: 100%;
+    width: auto;
   }
 
   .brand-title {
@@ -169,9 +201,8 @@ function goAccessibleHome() {
   }
 
   .header-nav {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    right: .75rem;
+    width: min(22rem, calc(100vw - 1.5rem));
   }
 
   .header-nav .btn {

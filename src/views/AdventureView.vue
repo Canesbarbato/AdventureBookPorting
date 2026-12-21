@@ -106,7 +106,7 @@ function toggleDebugMode() {
           <span class="small-text">{{ state.adventure.title }}</span>
           <h1 class="section-heading">{{ node.title }}</h1>
         </div>
-        <div class="topbar-actions">
+        <Teleport to="#adventure-menu-actions">
           <button
             type="button"
             class="btn btn-sm"
@@ -132,17 +132,13 @@ function toggleDebugMode() {
           >
             Save Game
           </button>
-          <button
-            type="button"
-            class="btn btn-sm"
-            @click="router.push({ name: 'accessible-adventure', query: route.query })"
-          >
-            Accessible mode
-          </button>
           <button type="button" class="btn btn-sm btn-ghost" @click="returnToMenu">
             Return to Menu
           </button>
-        </div>
+          <button type="button" class="btn btn-sm btn-ghost" @click="toggleDebugMode">
+            {{ debugMode ? 'Disable debug mode' : 'Enable debug mode' }}
+          </button>
+        </Teleport>
       </div>
 
       <section v-if="debugMode" class="debug-toolbar" aria-label="Debug tools">
@@ -151,13 +147,7 @@ function toggleDebugMode() {
           <span class="small-text">Node: {{ node.id }}</span>
           <span v-if="node.sourceReference" class="small-text">Reference: {{ node.sourceReference }}</span>
         </div>
-        <button type="button" class="btn btn-sm btn-ghost" @click="toggleDebugMode">
-          Disable debug
-        </button>
       </section>
-      <button v-else type="button" class="debug-toggle" @click="toggleDebugMode">
-        Enable debug mode
-      </button>
 
       <p v-if="saveNotice" class="save-toast" role="status">{{ saveNotice }}</p>
       <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
@@ -468,7 +458,10 @@ function toggleDebugMode() {
 .pixel-adventure .story-page .story-prose {
   padding: clamp(1.5rem, 5vw, 3rem);
   border: 24px solid transparent;
-  border-image: url('../assets/pixel-ui/green-story-panel.png') 180 fill / 24px / 0 stretch;
+  border-image-source: url('../assets/pixel-ui/green-story-panel.png');
+  border-image-slice: 180 fill;
+  border-image-width: 24px;
+  border-image-repeat: stretch repeat;
   color: #f5efdf;
   font-family: Georgia, serif;
   font-size: clamp(1.05rem, 2vw, 1.2rem);
@@ -699,6 +692,7 @@ function toggleDebugMode() {
   border-radius: 0.3rem;
   background: rgba(67, 42, 24, 0.08);
 }
+.event-stack:empty { display: none; }
 
 .section-heading {
   font-family: var(--font-story);
@@ -724,11 +718,11 @@ function toggleDebugMode() {
 }
 
 .utility-drawer {
-  border: 1px solid #80633c;
-  outline: 1px solid rgba(208, 164, 92, 0.2);
+  border: 1px solid #73977e;
+  outline: 1px solid rgba(154, 207, 165, 0.25);
   outline-offset: -5px;
   border-radius: var(--radius-md);
-  background: linear-gradient(145deg, var(--bg-surface), #15110d);
+  background: linear-gradient(145deg, var(--bg-surface), #0a1912);
   box-shadow: var(--shadow-card);
 }
 

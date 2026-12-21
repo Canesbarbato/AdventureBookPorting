@@ -382,7 +382,7 @@ async function handleAdventureFileUpload(event: Event) {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  background: radial-gradient(circle at top right, rgba(212, 168, 79, 0.12), transparent 55%),
+  background: radial-gradient(circle at top right, rgba(113, 197, 138, 0.12), transparent 55%),
     var(--bg-surface);
 }
 
@@ -483,11 +483,9 @@ async function handleAdventureFileUpload(event: Event) {
   gap: 0.25rem;
   padding: 1rem;
   border-radius: 4px;
-  border: 3px double #6f4b2d;
-  background:
-    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.025) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #d1b58a, #a9865b);
-  color: #332419;
+  border: 3px double #71947b;
+  background: linear-gradient(180deg, #234438, #142d24);
+  color: #eff8e9;
   box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
   cursor: pointer;
   text-align: left;
@@ -500,23 +498,23 @@ async function handleAdventureFileUpload(event: Event) {
 }
 
 .adventure-card.selected {
-  border-color: #e0b75f;
+  border-color: #a9e3b2;
   box-shadow: 0 0 0 1px rgba(230, 184, 96, 0.38), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
 .adventure-card .adv-title {
-  color: #332419;
+  color: #eff8e9;
 }
 
 .adventure-card .small-text,
 .adventure-card .muted-text {
-  color: #604932;
+  color: #c4d9c8;
 }
 
 .adventure-card .badge {
-  border-color: rgba(77, 49, 27, 0.55);
-  background: rgba(249, 234, 205, 0.38);
-  color: #49331e;
+  border-color: #769b80;
+  background: #19372b;
+  color: #e2f5df;
 }
 
 .adv-title {

@@ -17,8 +17,8 @@ body {
   margin: 0;
   padding: 0;
   background:
-    radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.1), transparent 34rem),
-    linear-gradient(135deg, #1a1a1a, #050505);
+    radial-gradient(circle at 50% -10%, rgba(87, 152, 108, 0.12), transparent 34rem),
+    linear-gradient(135deg, #14221b, #080f0d);
   color: var(--text-primary);
   font-family: var(--font-ui);
   font-size: 16px;
@@ -123,10 +123,10 @@ textarea {
 /* Cards & Panels */
 .panel {
   background:
-    repeating-linear-gradient(0deg, rgba(255, 226, 172, 0.025) 0 1px, transparent 1px 5px),
-    linear-gradient(145deg, rgba(52, 35, 22, 0.96), rgba(25, 17, 12, 0.98));
-  border: 1px solid #9a6d35;
-  outline: 1px solid rgba(214, 154, 69, 0.42);
+    repeating-linear-gradient(0deg, rgba(193, 230, 199, 0.025) 0 1px, transparent 1px 5px),
+    linear-gradient(145deg, #1b3229, #0d1d18);
+  border: 1px solid #668772;
+  outline: 1px solid rgba(155, 206, 166, 0.3);
   outline-offset: -7px;
   border-radius: 2px;
   padding: 1rem;
@@ -146,7 +146,7 @@ textarea {
   gap: 0.75rem;
   margin-bottom: 0.75rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(214, 154, 69, 0.68);
+  border-bottom: 1px solid #668772;
   position: relative;
 }
 
@@ -179,9 +179,9 @@ textarea {
   min-height: var(--touch-min);
   padding: 0.65rem 1.15rem;
   border-radius: 2px;
-  border: 1px solid #a4773c;
-  background: linear-gradient(180deg, #d8b274, #a9763e);
-  color: #332419;
+  border: 1px solid #7da68a;
+  background: linear-gradient(180deg, #315c47, #1c3e30);
+  color: #f2f7e9;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
@@ -191,9 +191,9 @@ textarea {
 }
 
 .btn:hover:not(:disabled) {
-  background: linear-gradient(180deg, #e0c596, #b99766);
-  border-color: #b69451;
-  color: #271a11;
+  background: linear-gradient(180deg, #42785b, #28543d);
+  border-color: #b2dfb7;
+  color: #fff;
 }
 
 .btn:active:not(:disabled) {
@@ -206,13 +206,13 @@ textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #e0c596, #b99766);
-  color: #2a1c12;
-  border-color: #aa854e;
+  background: linear-gradient(180deg, #3e7654, #235039);
+  color: #f8fff2;
+  border-color: #a6d7ae;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #ecd5a9, #c8a772);
+  background: linear-gradient(180deg, #518e67, #306249);
   border-color: var(--accent-gold-hover);
 }
 
@@ -227,15 +227,15 @@ textarea {
 }
 
 .btn-ghost {
-  background: rgba(37, 29, 21, 0.72);
-  border-color: #755a36;
+  background: #142a21;
+  border-color: #668772;
   color: var(--text-primary);
   box-shadow: none;
 }
 
 .btn-ghost:hover:not(:disabled) {
-  background: rgba(65, 48, 31, 0.92);
-  color: #f3e5c7;
+  background: #254838;
+  color: #f1ffed;
 }
 
 .btn-sm {

@@ -1521,13 +1521,13 @@ function beginAdventure() {
   }
 }
 
-/* Pencil marks on paper, without illustrated placeholder backgrounds. */
+/* Moss and stone palette shared with the adventure screen. */
 .creation-board {
-  background: repeating-linear-gradient(0deg, #f8f6f1 0, #f8f6f1 31px, #e5e3dc 32px);
-  border: 2px solid #444;
-  outline-color: #888;
-  box-shadow: 3px 4px 0 #777;
-  color: #242424;
+  background: repeating-linear-gradient(0deg, #152920 0, #152920 31px, #1d382b 32px);
+  border: 2px solid #72977c;
+  outline-color: #476d52;
+  box-shadow: 3px 4px 0 #07120b;
+  color: #ecf5e9;
 }
 
 .creation-heading,
@@ -1535,10 +1535,10 @@ function beginAdventure() {
 .discipline-card,
 .equipment-slot,
 .mode-card {
-  background: #f9f8f4;
-  border-color: #555;
-  color: #222;
-  box-shadow: 2px 2px 0 #aaa;
+  background: #203d2f;
+  border-color: #7aa085;
+  color: #f0f7ea;
+  box-shadow: 2px 2px 0 #07120b;
 }
 
 .heading-copy h1,
@@ -1548,24 +1548,31 @@ function beginAdventure() {
 .section-heading p,
 .discipline-copy > span,
 .equipment-slot span:not(.equipment-mark) {
-  color: #292929;
+  color: #e5f4e4;
 }
 
 .section-heading {
   background: transparent;
-  border-color: #777;
+  border-color: #72977c;
 }
 
 .discipline-card.selected {
-  background: #deddd7;
-  border-color: #222;
-  box-shadow: 2px 2px 0 #666;
+  background: #36684b;
+  border-color: #b7e5b9;
+  box-shadow: 2px 2px 0 #0b1c12;
 }
 
 .attribute-card {
-  background: #292929;
-  border-color: #666;
+  background: #173c2a;
+  border-color: #709b79;
 }
+
+.identity-field input { color: #f0f7ea; border-bottom-color: #9dc9a6; }
+.identity-field input::placeholder { color: #bad1bd; }
+.identity-field input:focus-visible { outline: 3px solid #d5f7c9; outline-offset: 2px; }
+.identity-field p { color: #c4d9c8; }
+.cancel-button { color: #f0f7ea; border-color: #9dc9a6; background: #19372b; }
+.discipline-mark, .equipment-mark { color: #e5f4e4; border-color: #a4cba9; }
 
 .discipline-copy strong { font-size: 1rem; }
 .discipline-copy > span { font-size: 0.85rem; }

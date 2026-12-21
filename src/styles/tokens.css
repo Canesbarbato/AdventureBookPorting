@@ -1,23 +1,23 @@
 :root {
   color-scheme: dark;
-  /* Monochrome palette: ink, paper and high-contrast graphite */
-  --bg-canvas: #050505;
-  --bg-surface: #101010;
-  --bg-elevated: #1b1b1b;
-  --bg-interactive: #252525;
-  --border-subtle: #575757;
-  --border-accent: #bdbdbd;
+  /* Moss, dark stone, oxidized metal and torchlight */
+  --bg-canvas: #080f0d;
+  --bg-surface: #10211c;
+  --bg-elevated: #182e27;
+  --bg-interactive: #214237;
+  --border-subtle: #4a6b59;
+  --border-accent: #8aae92;
 
-  --text-primary: #f7f7f7;
-  --text-secondary: #d0d0d0;
-  --text-muted: #a8a8a8;
+  --text-primary: #f0f3e5;
+  --text-secondary: #cedacb;
+  --text-muted: #a9bbab;
 
-  --accent-gold: #ffffff;
-  --accent-gold-hover: #ffffff;
-  --accent-crimson: #ffffff;
-  --accent-crimson-bg: rgba(255, 255, 255, 0.14);
-  --accent-emerald: #ffffff;
-  --accent-emerald-bg: rgba(255, 255, 255, 0.16);
+  --accent-gold: #b8e4ba;
+  --accent-gold-hover: #e2ffe4;
+  --accent-crimson: #df8375;
+  --accent-crimson-bg: rgba(141, 45, 40, 0.3);
+  --accent-emerald: #93d6a5;
+  --accent-emerald-bg: rgba(50, 119, 76, 0.25);
 
   /* Typography */
   --font-story: 'MedievalSharp', Georgia, serif;
