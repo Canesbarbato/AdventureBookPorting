@@ -17,6 +17,16 @@ import {
 import { sourceBundleFromZip } from '../src/services/browserImport/zipAdapter';
 
 describe('browser source import', () => {
+  it('ignores EPUB editorial notes and keeps unlinked endings as narrative', async () => {
+    const parsed = await parseSourceBundle({ sourceType: 'epub', files: [
+      sourceFile('OEBPS/sect1.html', '<html><head><title>Test: 1</title></head><body><h3>1</h3><p class="choice"><a href="sect2.html">Turn to 2</a>.</p><div id="footnotes"><p>Choose <a href="sect3.html">section 3</a> instead.</p></div></body></html>'),
+      sourceFile('OEBPS/sect2.html', '<html><body><h3>2</h3><p class="choice">Your mission ends here.</p></body></html>'),
+      sourceFile('OEBPS/sect3.html', '<html><body><h3>3</h3><p>Unused.</p></body></html>'),
+    ] });
+    expect(parsed.adventure.nodes['section-1'].choices).toHaveLength(1);
+    expect(parsed.adventure.nodes['section-2'].text).toEqual(['Your mission ends here.']);
+    expect(parsed.warnings.some((warning) => warning.code === 'UNRESOLVED_CHOICE_TARGET')).toBe(false);
+  });
   it('ignores the editorial footnote in Flight from the Dark EPUB section 349', async () => {
     const result = await parseSourceBundle({ sourceType: 'epub', files: [
       sourceFile('OEBPS/sect349.html', '<html><head><title>Flight from the Dark: 349</title></head><body><div id="body"><h3>349</h3><p>You thank him, place the chain around your neck, and slip the Crystal Star<sup>4</sup> inside your shirt. (Remember to mark this on your Action Chart.)</p><p class="choice"><a href="sect293.html">Turn to 293</a>.</p><div id="footnotes"><p>[4] Later books assume that you keep the Crystal Star Pendant. You may decide whether or not to keep the Pendant.</p></div></div></body></html>'),

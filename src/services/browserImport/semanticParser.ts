@@ -230,15 +230,14 @@ export async function parseSourceBundle(
     const choices: Choice[] = [];
     const parsedChoices: ParsedChoice[] = [];
     const combats: Array<{ name: string; combatSkill: number; endurance: number }> = [];
-    // Project Aon's EPUB for 01fftd/349 has no .maintext wrapper. The fallback
-    // to <body> includes an editorial footnote that says the Crystal Star may
-    // be kept. That note must not override the narrative's automatic pickup.
+    // Project Aon's EPUB pages have no .maintext wrapper. The fallback to
+    // <body> includes editorial footnotes; those are not playable narrative.
     const crystalStarEpubSection =
       bundle.sourceType === 'epub' &&
       parsed.nodeId === 'section-349' &&
       /^Flight from the Dark:\s*349$/i.test(parsed.document.querySelector('title')?.textContent?.trim() ?? '');
     const sectionParagraphs = Array.from(parsed.main.querySelectorAll('p')).filter(
-      (paragraph) => !crystalStarEpubSection || !paragraph.closest('#footnotes'),
+      (paragraph) => bundle.sourceType !== 'epub' || !paragraph.closest('#footnotes'),
     );
 
     for (const paragraph of sectionParagraphs) {
@@ -286,6 +285,10 @@ export async function parseSourceBundle(
             parsedChoices.push({ label: text, href, targetSectionId });
             continue;
           }
+        }
+        if (!link && /\b(?:ends? here|failed in your mission)\b/i.test(text)) {
+          narrative.push(text);
+          continue;
         }
         warnings.push({
           severity: 'warning',
