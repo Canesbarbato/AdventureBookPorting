@@ -162,8 +162,6 @@ function toggleDebugMode() {
       <p v-if="saveNotice" class="save-toast" role="status">{{ saveNotice }}</p>
       <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
 
-      <CharacterSummaryBar :character="state.character" />
-
       <div class="adventure-layout">
         <div class="story-column stack-md">
           <article id="story-content" tabindex="-1" class="panel stack-md story-page" aria-labelledby="story-title">
@@ -398,6 +396,8 @@ function toggleDebugMode() {
         </aside>
       </div>
 
+      <CharacterSummaryBar :character="state.character" />
+
       <SaveLoadModal
         v-if="saveModalMode"
         :mode="saveModalMode"
@@ -423,8 +423,8 @@ function toggleDebugMode() {
 
 .pixel-adventure .adventure-topbar {
   padding: 1rem;
-  border: 2px solid #87979b;
-  background: #171a29;
+  border: 2px solid #8baa96;
+  background: #142326;
   box-shadow: inset 0 0 0 3px #090a10, 4px 4px 0 #07080d;
 }
 
@@ -437,18 +437,18 @@ function toggleDebugMode() {
 
 .pixel-adventure .book-ribbon {
   border-radius: 0;
-  background: #33314b;
-  color: #f9e5bd;
+  background: #193433;
+  color: #d7efdc;
 }
 
 .pixel-adventure .story-page {
   gap: 1rem;
   padding: clamp(.85rem, 3vw, 1.5rem);
-  border: 3px double #a8b5b4;
+  border: 3px double #8baa96;
   border-radius: 0;
-  outline: 2px solid #303d4b;
+  outline: 2px solid #38594e;
   outline-offset: -8px;
-  background: #161a29;
+  background: #132320;
   color: #f4eddd;
   box-shadow: 5px 5px 0 #07080d;
 }
@@ -459,15 +459,15 @@ function toggleDebugMode() {
   min-height: clamp(12rem, 38vw, 23rem);
   place-items: center;
   overflow: hidden;
-  border: 4px ridge #8b9b9d;
+  border: 4px ridge #8baa96;
   background:
-    linear-gradient(180deg, transparent 55%, #101521 56%),
-    repeating-linear-gradient(90deg, transparent 0 32px, #1d2732 32px 36px),
-    repeating-linear-gradient(0deg, #263340 0 22px, #18212c 22px 26px);
+    linear-gradient(180deg, transparent 55%, #101d1a 56%),
+    repeating-linear-gradient(90deg, transparent 0 32px, #1d3530 32px 36px),
+    repeating-linear-gradient(0deg, #29463e 0 22px, #182b26 22px 26px);
   image-rendering: pixelated;
 }
 
-.pixel-scene-moon { color: #cbdaea; font-size: 4rem; text-shadow: 0 0 24px #a0a9ef; }
+.pixel-scene-moon { color: #ccebd4; font-size: 4rem; text-shadow: 0 0 24px #91d6aa; }
 .pixel-scene-caption {
   position: absolute;
   bottom: .75rem;
@@ -484,16 +484,16 @@ function toggleDebugMode() {
 }
 
 .pixel-adventure .event-stack {
-  border: 1px solid #647c83;
+  border: 1px solid #648c7c;
   border-radius: 0;
-  background: #101421;
+  background: #101f1b;
 }
 
 .pixel-adventure .story-page .choice-btn {
   min-height: 52px;
-  border: 2px solid #91a5a8;
+  border: 2px solid #7aab9e;
   border-radius: 0;
-  background: #282d40;
+  background: #193433;
   color: #fff4e3;
   box-shadow: inset 0 0 0 2px #151927, 3px 3px 0 #080910;
   font-family: system-ui, sans-serif;
@@ -501,8 +501,8 @@ function toggleDebugMode() {
 }
 
 .pixel-adventure .story-page .choice-btn:hover:not(:disabled) {
-  background: #394458;
-  border-color: #dbd3ad;
+  background: #285348;
+  border-color: #c3f5d0;
 }
 
 .pixel-adventure .story-page .choice-btn:disabled { color: #b7b9b9; opacity: .7; }

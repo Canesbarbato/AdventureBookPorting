@@ -80,7 +80,18 @@ const active = computed(() => concepts.find(c => c.id === route.params.variant) 
 .choices { grid-area:choices; margin:0; }
 .theme-dungeon .game-layout { grid-template-columns:1fr; grid-template-areas:'art' 'story' 'choices' 'stats'; }
 .theme-dungeon .art-window { height:clamp(260px,65vw,480px); }
-.theme-dungeon .story-box { border-top:4px solid #e7a573; }
+.theme-dungeon { --edge:#8baa96; --hot:#91d6aa; }
+.theme-dungeon .game-frame { background:#111b20; }
+.theme-dungeon .game-head { background:#142326; border-color:#547e72; }
+.theme-dungeon .game-head button { background:#193433; border-color:#7aab9e; }
+.theme-dungeon .art-window { filter:hue-rotate(70deg); }
+.theme-dungeon .story-box { background:#132320; border-color:#7baa9b; border-top:4px solid #91d6aa; }
+.theme-dungeon .status-row span { background:#192c2a; border-color:#7baa9b; color:#d5e7db; }
+.theme-dungeon .status-row strong, .theme-dungeon .choices button span { color:#b8ebca; }
+.theme-dungeon .choices button { background:#193433; border-color:#7aab9e; }
+.theme-dungeon .choices button:hover, .theme-dungeon .choices button:focus-visible { background:#285348; border-color:#c3f5d0; }
+.theme-dungeon .chapter, .theme-dungeon .choice-heading, .theme-dungeon .game-kicker { color:#addfc2; }
+.theme-dungeon .game-foot { border-color:#547e72; color:#c3dece; }
 .theme-chronicle .game-layout { grid-template-columns:1fr; grid-template-areas:'story' 'art' 'choices' 'stats'; }
 .theme-chronicle .story-box { padding:clamp(1.3rem,5vw,2.4rem); border:5px double #815441; }
 .theme-chronicle .art-window { height:150px; min-height:0; }

@@ -121,9 +121,27 @@ const canUsePsiSurge = computed(
 
 <style scoped>
 .combat-panel {
-  border-color: var(--accent-crimson);
-  background: var(--bg-surface);
+  border: 3px double #bb7864;
+  border-radius: 0;
+  outline: 1px solid #6f3433;
+  outline-offset: -7px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 139, 92, 0.025) 0 2px, transparent 2px 6px),
+    linear-gradient(145deg, #301a20, #160f18);
+  color: #fff1e3;
 }
+
+.combat-panel .panel-header { border-color: #b95b50; }
+.combat-panel .panel-title { color: #ffd2ad; }
+.combat-panel .badge { background: #28151b; border-color: #a75950; color: #ffe2cc; }
+.combat-panel .btn-primary {
+  background: #713032;
+  border: 2px solid #e29b76;
+  border-radius: 0;
+  color: #fff4e8;
+  box-shadow: inset 0 0 0 2px #3c181d, 3px 3px 0 #0c080d;
+}
+.combat-panel .btn-primary:hover:not(:disabled) { background: #944640; color: #fff; }
 
 .combatants-grid {
   display: grid;
@@ -138,9 +156,9 @@ const canUsePsiSurge = computed(
 }
 
 .combatant-card {
-  background: var(--bg-canvas);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+  background: #1d1219;
+  border: 1px solid #855047;
+  border-radius: 0;
   padding: 0.75rem;
 }
 
@@ -152,7 +170,8 @@ const canUsePsiSurge = computed(
   margin: 0.75rem 0;
   padding: 0.5rem 0.75rem;
   border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  background: #492127;
+  color: #fff0dd;
   text-align: center;
   font-size: 0.92rem;
 }
