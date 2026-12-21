@@ -26,7 +26,7 @@ const active = computed(() => concepts.find(c => c.id === route.params.variant) 
     </header>
 
     <section class="preview-wrap" :aria-labelledby="`concept-${active.id}`">
-      <div class="preview-heading"><span>PROPOSTA {{ active.number }} / {{ active.tag }}</span><h2 :id="`concept-${active.id}`">{{ active.name }}</h2><p>{{ active.description }}</p></div>
+      <div class="preview-heading"><span>PROPOSTA {{ active.number }} / {{ active.tag }}</span><h2 :id="`concept-${active.id}`">{{ active.name }}</h2><p>{{ active.description }}</p><p class="layout-map" v-if="active.id === 'dungeon'">SCENA → STORIA → SCELTE → STATISTICHE</p><p class="layout-map" v-else-if="active.id === 'chronicle'">STORIA → ILLUSTRAZIONE → SCELTE → STATISTICHE</p><p class="layout-map" v-else-if="active.id === 'encounter'">NEMICO → AZIONI → STORIA → STATISTICHE</p><p class="layout-map" v-else>SCENA + STATISTICHE AFFIANCATE → STORIA → AZIONI</p></div>
       <div class="game-frame">
         <header class="game-head"><span class="brand-symbol" aria-hidden="true">✦</span><div><span class="game-kicker">THE LAST KAI LORD</span><h3>Flight into darkness</h3></div><button type="button" aria-label="Menu dimostrativo">☰</button></header>
         <div class="game-layout">
@@ -70,4 +70,44 @@ const active = computed(() => concepts.find(c => c.id === route.params.variant) 
 .theme-chronicle{--edge:#b88c69;--hot:#ef9c55}.theme-chronicle .art-window{height:clamp(150px,30vw,245px)}.theme-chronicle .story-box{background:#e2c697;color:#23171d;border-color:#80523e}.theme-chronicle .story-box h4,.theme-chronicle .story-box>p:last-child{color:#251a1e}.theme-chronicle .chapter{color:#703b32}.theme-encounter{--edge:#b9738a;--hot:#ef6c93}.theme-encounter .art-window{height:clamp(250px,60vw,430px);background:radial-gradient(circle,#493050,#181222 75%)}.theme-encounter .choices{grid-template-columns:1fr 1fr}.theme-encounter .choice-heading{grid-column:1/-1}.theme-relic{--edge:#8baa96;--hot:#91d6aa}.theme-relic .game-frame{background:#111b20}.theme-relic .art-window{height:clamp(170px,35vw,280px);filter:hue-rotate(70deg)}.theme-relic .status-row span{border-color:#7baa9b}.theme-relic .choices button{background:#193433;border-color:#7aab9e}.theme-relic .chapter,.theme-relic .choice-heading,.theme-relic .game-kicker{color:#addfc2}
 @media(min-width:800px){.theme-chronicle .game-layout,.theme-relic .game-layout{grid-template-columns:1fr 1.15fr}.theme-chronicle .art-window,.theme-relic .art-window{height:100%;min-height:340px}.theme-relic .game-layout{grid-template-columns:1.2fr 1fr}}
 @media(max-width:640px){.concept-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.concept-shell{padding:.75rem}.game-frame{padding:.6rem}.theme-encounter .choices{grid-template-columns:1fr}.theme-encounter .choice-heading{grid-column:auto}.story-box>p:last-child{font-size:1.05rem}}
+
+/* Four distinct arrangements, including on narrow screens. */
+.layout-map { margin:.6rem 0 0!important; color:#e7ad77!important; font:700 .68rem/1.5 ui-monospace,monospace; letter-spacing:.04em; }
+.content-panel { display:contents; }
+.art-window { grid-area:art; }
+.status-row { grid-area:stats; margin:0; }
+.story-box { grid-area:story; }
+.choices { grid-area:choices; margin:0; }
+.theme-dungeon .game-layout { grid-template-columns:1fr; grid-template-areas:'art' 'story' 'choices' 'stats'; }
+.theme-dungeon .art-window { height:clamp(260px,65vw,480px); }
+.theme-dungeon .story-box { border-top:4px solid #e7a573; }
+.theme-chronicle .game-layout { grid-template-columns:1fr; grid-template-areas:'story' 'art' 'choices' 'stats'; }
+.theme-chronicle .story-box { padding:clamp(1.3rem,5vw,2.4rem); border:5px double #815441; }
+.theme-chronicle .art-window { height:150px; min-height:0; }
+.theme-chronicle .status-row { border-top:1px solid #815441; padding-top:.7rem; }
+.theme-encounter .game-layout { grid-template-columns:1fr; grid-template-areas:'art' 'choices' 'story' 'stats'; }
+.theme-encounter .art-window { height:clamp(300px,78vw,520px); }
+.theme-encounter .choices { grid-template-columns:1fr 1fr; }
+.theme-encounter .choice-heading { grid-column:1/-1; }
+.theme-encounter .choices button { justify-content:center; flex-wrap:wrap; text-align:center; background:#572c4a; }
+.theme-encounter .choices button b { display:none; }
+.theme-encounter .story-box { border:0; background:transparent; padding:.7rem .2rem; }
+.theme-relic .game-layout { grid-template-columns:minmax(0,1fr) minmax(100px,.42fr); grid-template-areas:'art stats' 'story story' 'choices choices'; align-items:stretch; }
+.theme-relic .art-window { min-width:0; min-height:0; height:clamp(200px,55vw,350px); }
+.theme-relic .status-row { display:grid; grid-template-columns:1fr; align-content:start; }
+.theme-relic .status-row span { min-width:0; }
+.theme-relic .choices { grid-template-columns:1fr 1fr; }
+.theme-relic .choice-heading { grid-column:1/-1; }
+.theme-relic .choices button { flex-wrap:wrap; }
+@media(min-width:800px){
+  .theme-chronicle .game-layout { grid-template-columns:1.2fr .8fr; grid-template-areas:'story art' 'choices art' 'stats stats'; }
+  .theme-chronicle .art-window { height:100%; min-height:300px; }
+  .theme-encounter .game-layout { grid-template-columns:1.2fr .8fr; grid-template-areas:'art choices' 'art story' 'stats stats'; }
+  .theme-encounter .choices { align-content:start; grid-template-columns:1fr; }
+  .theme-encounter .choice-heading { grid-column:auto; }
+  .theme-relic .game-layout { grid-template-columns:1fr .35fr 1fr; grid-template-areas:'art stats story' 'art stats choices'; }
+  .theme-relic .art-window { height:100%; min-height:340px; }
+  .theme-relic .choices { grid-template-columns:1fr; }
+  .theme-relic .choice-heading { grid-column:auto; }
+}
 </style>
