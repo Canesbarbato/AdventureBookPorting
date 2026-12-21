@@ -458,8 +458,7 @@ function toggleDebugMode() {
 .pixel-adventure .story-page .story-prose {
   position: relative;
   padding: 3.5rem clamp(1.4rem, 5vw, 3rem);
-  border-left: 4px double #6f927c;
-  border-right: 4px double #6f927c;
+  border: 4px double #6f927c;
   background: #0b201a;
   color: #f5efdf;
   font-family: Georgia, serif;
@@ -470,8 +469,8 @@ function toggleDebugMode() {
 .pixel-adventure .story-page .story-prose::after {
   content: '';
   position: absolute;
-  left: -4px;
-  right: -4px;
+  left: 0;
+  right: 0;
   height: 45px;
   background-image: url('../assets/pixel-ui/green-story-panel.png');
   background-size: 100% auto;
