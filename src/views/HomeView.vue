@@ -162,6 +162,9 @@ async function handleAdventureFileUpload(event: Event) {
       </div>
 
       <div class="hero-actions">
+        <button type="button" class="btn" @click="router.push({ name: 'layout-concept' })">
+          Explore 4 new layouts
+        </button>
         <button
           type="button"
           class="btn btn-primary"

@@ -7,10 +7,12 @@ import CharacterCreationView from '@/views/CharacterCreationView.vue';
 import CharacterSheetView from '@/views/CharacterSheetView.vue';
 import HomeView from '@/views/HomeView.vue';
 import StoryCreatorView from '@/views/StoryCreatorView.vue';
+import LayoutConceptView from '@/views/LayoutConceptView.vue';
 
 const router = createRouter({
   history: createWebHashHistory(),
   routes: [
+    { path: '/concept/:variant?', name: 'layout-concept', component: LayoutConceptView },
     {
       path: '/',
       name: 'home',
