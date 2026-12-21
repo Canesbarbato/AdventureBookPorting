@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AssetIcon from '@/components/AssetIcon.vue';
 import { computed, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import {
@@ -226,15 +227,6 @@ function toggleDiscipline(id: string) {
   }
 }
 
-function disciplineMark(name: string): string {
-  return name
-    .split(/\s+/)
-    .map((word) => word.charAt(0))
-    .join('')
-    .slice(0, 2)
-    .toUpperCase();
-}
-
 function beginAdventure() {
   if (!adventure.value || !previewCharacter.value) return;
   store.startNewAdventure(adventure.value.id, previewCharacter.value);
@@ -385,9 +377,7 @@ function beginAdventure() {
               "
               @click="toggleDiscipline(disc.id)"
             >
-              <span class="discipline-mark" aria-hidden="true">
-                {{ disciplineMark(disc.name) }}
-              </span>
+              <AssetIcon :name="disc.id" :size="48" />
               <span class="discipline-copy">
                 <strong>{{ disc.name }}</strong>
                 <span>{{ disc.description }}</span>

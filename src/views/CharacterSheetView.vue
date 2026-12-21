@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AssetIcon from '@/components/AssetIcon.vue';
 import { computed } from 'vue';
 import { useRouter } from 'vue-router';
 import { BOOK1_DISCIPLINES, MAX_BACKPACK_ITEMS, MAX_GOLD_CROWNS, MAX_WEAPONS } from '@/data/book1Rules';
@@ -134,6 +135,7 @@ function itemName(id: string): string {
 
         <div class="disc-list">
           <div v-for="disc in disciplines" :key="disc.id" class="disc-item">
+            <AssetIcon :name="disc.id" :size="48" />
             <strong>{{ disc.name }}</strong>
             <p class="small-text" style="margin: 0.25rem 0 0">{{ disc.description }}</p>
           </div>

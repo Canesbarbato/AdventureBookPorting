@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AssetIcon from '@/components/AssetIcon.vue';
 import { computed } from 'vue';
 import { MAX_BACKPACK_ITEMS, MAX_GOLD_CROWNS, MAX_WEAPONS } from '@/data/book1Rules';
 import { getBackpackArticleCount, resolveItemDef } from '@/engine/inventory';
@@ -59,10 +60,12 @@ function isWorn(itemId: string): boolean {
     <!-- Belt Pouch & Meals -->
     <div class="provisions-row">
       <div class="provision-chip">
+        <AssetIcon name="gold-crowns" :size="40" />
         <span class="small-text">Belt Pouch</span>
         <strong>{{ character.inventory.beltPouch.goldCrowns }} / {{ MAX_GOLD_CROWNS }} GC</strong>
       </div>
       <div class="provision-chip">
+        <AssetIcon name="meal" :size="40" />
         <span class="small-text">Meals (in Backpack)</span>
         <div class="row-wrap">
           <strong>{{ character.inventory.meals }}</strong>

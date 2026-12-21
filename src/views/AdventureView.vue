@@ -160,10 +160,6 @@ function toggleDebugMode() {
               :adventure-id="state.adventure.id"
             />
 
-            <div v-if="!node.illustrations?.length" class="pixel-scene" aria-hidden="true">
-              <span class="pixel-scene-moon">✦</span>
-            </div>
-
             <section
               v-if="state.lastResolvedCheck"
               class="dice-outcome-card"
@@ -433,52 +429,23 @@ function toggleDebugMode() {
 
 .pixel-adventure .story-page {
   gap: 1rem;
-  padding: clamp(.85rem, 3vw, 1.5rem);
-  border: 3px double #8baa96;
-  border-radius: 0;
-  outline: 2px solid #38594e;
-  outline-offset: -8px;
-  background: #132320;
-  color: #f4eddd;
-  box-shadow: 5px 5px 0 #07080d;
-}
-
-.pixel-scene {
-  position: relative;
-  display: grid;
-  min-height: clamp(12rem, 38vw, 23rem);
-  place-items: center;
-  overflow: hidden;
+  padding: clamp(.5rem, 3vw, 1.5rem) 0;
   border: 0;
-  background: #101d1a url('../assets/pixel-ui/green-scene-frame.png') center / 100% 100% no-repeat;
-  image-rendering: pixelated;
+  outline: 0;
+  background: none;
+  color: #f4eddd;
+  box-shadow: none;
 }
 
-.pixel-scene-moon { color: #ccebd4; font-size: 4rem; text-shadow: 0 0 24px #91d6aa; }
 .pixel-adventure .story-page .story-prose {
-  position: relative;
-  padding: 3.5rem clamp(1.4rem, 5vw, 3rem);
-  border: 4px double #6f927c;
-  background: #0b201a;
+  padding: 0;
+  border: 0;
+  background: none;
   color: #f5efdf;
   font-family: Georgia, serif;
   font-size: clamp(1.05rem, 2vw, 1.2rem);
   line-height: 1.7;
 }
-.pixel-adventure .story-page .story-prose::before,
-.pixel-adventure .story-page .story-prose::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 45px;
-  background-image: url('../assets/pixel-ui/green-story-panel.png');
-  background-size: 100% auto;
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
-.pixel-adventure .story-page .story-prose::before { top: 0; background-position: center top; }
-.pixel-adventure .story-page .story-prose::after { bottom: 0; background-position: center bottom; }
 
 .pixel-adventure .event-stack {
   border: 1px solid #648c7c;

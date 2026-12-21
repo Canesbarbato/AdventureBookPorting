@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AssetIcon from '@/components/AssetIcon.vue';
 import { ref, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useGameStore } from '@/stores/gameStore';
@@ -36,7 +37,7 @@ function goAccessibleHome() {
   <header class="app-header">
     <div class="header-inner">
       <button type="button" class="brand-btn" @click="goHome">
-        <span class="brand-crest" aria-hidden="true">⚔</span>
+        <AssetIcon name="combat" :size="30" />
         <span class="brand-title">Chronicle Engine</span>
       </button>
 

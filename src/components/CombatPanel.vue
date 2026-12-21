@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import AssetIcon from '@/components/AssetIcon.vue';
 import { computed } from 'vue';
 import { canEvadeCombat } from '@/engine/combat';
 import type { Character, CombatState } from '@/types/game';
@@ -37,6 +38,7 @@ const canUsePsiSurge = computed(
 
     <div class="combatants-grid">
       <div class="combatant-card">
+        <AssetIcon name="hero" :size="64" />
         <div class="small-text">{{ character.rank }}</div>
         <strong>{{ character.name }}</strong>
         <div class="row-wrap" style="margin-top: 0.35rem">
@@ -62,6 +64,7 @@ const canUsePsiSurge = computed(
       </div>
 
       <div class="combatant-card enemy-card">
+        <AssetIcon name="enemy" :size="64" />
         <div class="small-text">Enemy</div>
         <strong>{{ combat.enemy.name }}</strong>
         <div class="row-wrap" style="margin-top: 0.35rem">

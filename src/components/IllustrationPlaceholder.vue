@@ -64,6 +64,7 @@ onBeforeUnmount(() => {
     <figure
       v-for="ill in illustrations"
       :key="ill.asset"
+      v-show="illustrationSource(ill.asset) && !unavailableAssets.includes(ill.asset)"
       class="illustration-slot"
       :class="`cat-${ill.category}`"
       :aria-label="ill.name"
@@ -78,13 +79,6 @@ onBeforeUnmount(() => {
           decoding="async"
           @error="markUnavailable(ill.asset)"
         />
-        <div
-          v-else
-          class="illustration-glyph"
-          aria-hidden="true"
-        >
-          ✦
-        </div>
         <figcaption class="illustration-caption">
           <strong>{{ ill.name }}</strong>
           <span class="small-text"> · {{ ill.category }}</span>
@@ -101,33 +95,8 @@ onBeforeUnmount(() => {
   gap: 0.65rem;
 }
 
-.illustration-slot {
-  margin: 0;
-  border-radius: var(--radius-md);
-  border: 1px dashed var(--border-subtle);
-  background: linear-gradient(145deg, rgba(22, 25, 34, 0.9), rgba(15, 18, 25, 0.95));
-  overflow: hidden;
-}
-
-.illustration-slot.cat-primary {
-  border-color: var(--border-accent);
-}
-
-.illustration-frame {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  padding: 1.15rem;
-  min-height: 108px;
-  text-align: center;
-}
-
-.illustration-glyph {
-  color: var(--border-accent);
-  font-size: 1.35rem;
-}
+.illustration-slot { margin: 0; }
+.illustration-frame { text-align: center; }
 
 .illustration-image {
   display: block;
