@@ -1,11 +1,12 @@
 import { readdir, readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { auditAdventureGraph } from '../src/services/adventureLoader';
 import { parseSourceBundle } from '../src/services/browserImport/semanticParser';
 import type { SourceFile } from '../src/services/browserImport/sourceBundle';
 
-it('audits all local books', async () => {
+it.skipIf(!existsSync('sourceBook/project-aon/books'))('audits all local books', async () => {
 const root = 'sourceBook/project-aon/books';
 const books = (await readdir(root, { withFileTypes: true }))
   .filter((entry) => entry.isDirectory())
