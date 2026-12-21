@@ -138,9 +138,7 @@ const canUsePsiSurge = computed(
   border-radius: 0;
   outline: 1px solid #6f3433;
   outline-offset: -7px;
-  background:
-    repeating-linear-gradient(0deg, rgba(255, 139, 92, 0.025) 0 2px, transparent 2px 6px),
-    linear-gradient(145deg, #301a20, #160f18);
+  background: #27171c;
   color: #fff1e3;
 }
 

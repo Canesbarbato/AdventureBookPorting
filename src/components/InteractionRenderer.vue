@@ -231,7 +231,7 @@ function confirmChoice(): void {
   border: 3px double #71947b;
   outline: 1px solid rgba(154, 207, 165, 0.3);
   outline-offset: -7px;
-  background: linear-gradient(180deg, #18372b, #0d211a);
+  background: #173328;
   color: #f0f7ea;
 }
 

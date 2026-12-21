@@ -381,8 +381,7 @@ async function handleAdventureFileUpload(event: Event) {
   flex-direction: column;
   gap: 1rem;
   padding: clamp(1.25rem, 3vw, 2rem);
-  background: radial-gradient(circle at top right, rgba(92, 161, 113, 0.13), transparent 55%),
-    linear-gradient(145deg, #172f25, #0d1e18);
+  background: #142a21;
 }
 
 .concept-link {

@@ -96,7 +96,7 @@ function goAccessibleHome() {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: linear-gradient(180deg, #102720, #081410);
+  background: #10211a;
   backdrop-filter: blur(8px);
   border-bottom: 1px solid #6c9980;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.28);

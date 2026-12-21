@@ -234,7 +234,7 @@ function itemName(id: string): string {
 .sheet-card {
   padding: 0.85rem;
   border-radius: 4px;
-  background: linear-gradient(135deg, #234438, #10241b);
+  background: #1c392c;
   border: 1px solid #71947b;
   display: flex;
   flex-direction: column;
@@ -263,7 +263,7 @@ function itemName(id: string): string {
   padding: 0.75rem;
   border-radius: 4px;
   border: 3px double #71947b;
-  background: linear-gradient(180deg, #234438, #142d24);
+  background: #1c392c;
   color: #eff8e9;
   box-shadow: inset 0 0 0 2px rgba(83, 49, 26, 0.08);
 }

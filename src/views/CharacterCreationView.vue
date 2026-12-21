@@ -572,10 +572,7 @@ function beginAdventure() {
   outline: 1px solid rgba(208, 164, 92, 0.35);
   outline-offset: -7px;
   border-radius: 8px;
-  background:
-    radial-gradient(ellipse at 50% 0, rgba(182, 129, 59, 0.14), transparent 44%),
-    repeating-linear-gradient(0deg, rgba(255, 227, 170, 0.018) 0 1px, transparent 1px 5px),
-    linear-gradient(145deg, #292017, #171411 50%, #211912);
+  background: #151f1a;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), inset 0 0 70px rgba(0, 0, 0, 0.48);
 }
 
@@ -611,7 +608,7 @@ function beginAdventure() {
   padding: 0.55rem 4rem;
   color: #2a1c12;
   text-align: center;
-  background: linear-gradient(180deg, #e0c596, #b99766 55%, #d2b27f);
+  background: #b99766;
   border: 1px solid #6f4a27;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(83, 49, 26, 0.22);
 }
@@ -699,9 +696,7 @@ function beginAdventure() {
   padding: 0.75rem 1rem;
   border: 3px double #76512e;
   border-radius: 4px;
-  background:
-    repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, #d6bd93, #b99a6b);
+  background: #c4aa80;
   color: #38281b;
 }
 
@@ -748,9 +743,7 @@ function beginAdventure() {
   gap: 0.55rem;
   padding: 0.8rem 1rem;
   border: 1px solid #9a7644;
-  background:
-    repeating-linear-gradient(90deg, rgba(76, 48, 26, 0.025) 0 2px, transparent 2px 6px),
-    linear-gradient(180deg, #d6bd93, #b99a6b);
+  background: #c4aa80;
   color: #38281b;
   box-shadow: inset 0 0 0 3px rgba(83, 49, 26, 0.12);
 }
@@ -828,15 +821,11 @@ function beginAdventure() {
   outline: 1px solid rgba(216, 175, 103, 0.28);
   outline-offset: -5px;
   color: #f0dfc0;
-  background:
-    radial-gradient(circle at 18% 50%, rgba(218, 164, 73, 0.19), transparent 35%),
-    linear-gradient(135deg, #542a20, #261914);
+  background: #39221c;
 }
 
 .endurance-attribute {
-  background:
-    radial-gradient(circle at 18% 50%, rgba(188, 162, 85, 0.22), transparent 35%),
-    linear-gradient(135deg, #46402a, #1c1b15);
+  background: #343421;
 }
 
 .attribute-heading {
@@ -893,7 +882,7 @@ function beginAdventure() {
   padding: 0.3rem 0.7rem;
   border: 1px solid #9d7a47;
   border-radius: 4px;
-  background: linear-gradient(#d4b77f, #a98552);
+  background: #ae8d5d;
   color: #332316;
   font-weight: 800;
   cursor: pointer;
@@ -919,7 +908,7 @@ function beginAdventure() {
   gap: 0.75rem;
   padding: 0.35rem 0.6rem;
   border-block: 1px solid rgba(194, 146, 77, 0.65);
-  background: linear-gradient(90deg, transparent, rgba(182, 131, 63, 0.22), transparent);
+  background: #1a3025;
 }
 
 .section-heading h2 {
@@ -969,9 +958,7 @@ function beginAdventure() {
   overflow: hidden;
   border: 3px double #6f4b2d;
   border-radius: 5px;
-  background:
-    repeating-linear-gradient(0deg, rgba(69, 43, 24, 0.03) 0 1px, transparent 1px 4px),
-    linear-gradient(180deg, #d1b58a, #a9865b);
+  background: #b7976c;
   color: #332419;
   text-align: left;
   cursor: pointer;
@@ -994,9 +981,7 @@ function beginAdventure() {
 
 .discipline-card.selected {
   border-color: #e0b75f;
-  background:
-    radial-gradient(circle at 18% 50%, rgba(255, 238, 183, 0.34), transparent 48%),
-    linear-gradient(180deg, #dec493, #ba9666);
+  background: #c6aa7f;
   box-shadow: 0 0 0 1px rgba(230, 184, 96, 0.38), 0 4px 12px rgba(0, 0, 0, 0.25);
 }
 
@@ -1128,7 +1113,7 @@ function beginAdventure() {
   padding: 0.55rem 0.7rem;
   border: 3px double #6e4a2c;
   border-radius: 5px;
-  background: linear-gradient(180deg, #d0b58a, #a8875e);
+  background: #b7976c;
   color: #36261a;
 }
 
@@ -1195,9 +1180,7 @@ function beginAdventure() {
   border: 1px solid #aa854e;
   outline: 1px solid rgba(216, 175, 103, 0.28);
   outline-offset: -6px;
-  background:
-    radial-gradient(ellipse at 50% 0, rgba(182, 129, 59, 0.16), transparent 50%),
-    linear-gradient(145deg, #292017, #171411 60%, #211912);
+  background: #1b2921;
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.7);
   color: #e8d6b3;
 }
@@ -1235,7 +1218,7 @@ function beginAdventure() {
   padding: 0.55rem 1rem;
   border: 1px solid #9d7a47;
   border-radius: 4px;
-  background: linear-gradient(#d4b77f, #a98552);
+  background: #ae8d5d;
   color: #332316;
   font-weight: 800;
   cursor: pointer;
@@ -1249,7 +1232,7 @@ function beginAdventure() {
 
 .first-roll-actions .override-roll-button {
   border-color: #bc9456;
-  background: linear-gradient(#dfbe7c, #aa824b);
+  background: #b18d53;
 }
 
 .mode-grid {
@@ -1300,9 +1283,7 @@ function beginAdventure() {
   height: 66px;
   place-items: center;
   border: 1px solid rgba(203, 160, 88, 0.68);
-  background:
-    radial-gradient(circle at 50% 35%, rgba(240, 196, 111, 0.42), transparent 29%),
-    linear-gradient(165deg, #4c472c, #17251c 55%, #39261a);
+  background: #293b2b;
 }
 
 .mode-art span {
@@ -1313,9 +1294,7 @@ function beginAdventure() {
 
 .hard-art {
   border-color: rgba(197, 94, 73, 0.68);
-  background:
-    radial-gradient(circle at 50% 35%, rgba(187, 80, 57, 0.35), transparent 31%),
-    linear-gradient(165deg, #4d2826, #1b1716 55%, #301817);
+  background: #3a2524;
 }
 
 .hard-art span {
@@ -1369,9 +1348,7 @@ function beginAdventure() {
   padding: 0.65rem 1rem;
   border: 3px double #4f271a;
   border-radius: 5px;
-  background:
-    linear-gradient(90deg, transparent, rgba(255, 220, 147, 0.14), transparent),
-    linear-gradient(180deg, #d7b16e, #a5773e);
+  background: #b78d54;
   color: #2c1b10;
   box-shadow: 0 5px 16px rgba(0, 0, 0, 0.38), inset 0 0 0 2px rgba(241, 208, 144, 0.2);
   cursor: pointer;
@@ -1395,7 +1372,7 @@ function beginAdventure() {
 
 .begin-button:disabled {
   border-color: #6a5945;
-  background: linear-gradient(#93846d, #685946);
+  background: #746b5c;
   color: #d3c4a9;
   cursor: not-allowed;
   opacity: 0.68;
@@ -1514,7 +1491,7 @@ function beginAdventure() {
 
 /* Moss and stone palette shared with the adventure screen. */
 .creation-board {
-  background: repeating-linear-gradient(0deg, #152920 0, #152920 31px, #1d382b 32px);
+  background: #152920;
   border: 2px solid #72977c;
   outline-color: #476d52;
   box-shadow: 3px 4px 0 #07120b;
