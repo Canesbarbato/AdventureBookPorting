@@ -41,9 +41,12 @@ function goAccessibleHome() {
         <span class="brand-title">Chronicle Engine</span>
       </button>
 
+      <div class="header-actions">
+      <button v-if="store.state && route.name === 'adventure'" type="button" class="character-shortcut" @click="goSheet">Character</button>
       <button type="button" class="menu-toggle" :aria-expanded="menuOpen" aria-controls="main-menu" aria-label="Toggle navigation menu" @click="menuOpen = !menuOpen" @keydown.esc="menuOpen = false">
         <span aria-hidden="true">☰</span><span>Menu</span>
       </button>
+      </div>
       <nav id="main-menu" v-show="menuOpen" class="header-nav" aria-label="Primary navigation" @click="menuOpen = false" @keydown.esc="menuOpen = false">
         <div id="adventure-menu-actions" class="adventure-menu-actions"></div>
         <button
@@ -172,6 +175,9 @@ function goAccessibleHome() {
   box-shadow: 0 12px 24px #000b;
 }
 
+.header-actions { display: flex; align-items: center; gap: .4rem; }
+.character-shortcut { min-height: 48px; padding: .5rem .75rem; background: #254c38; color: var(--text-primary); font-weight: 600; cursor: pointer; }
+.character-shortcut:focus-visible { outline: 3px solid var(--accent-gold-hover); outline-offset: 2px; }
 .menu-toggle {
   display: inline-flex;
   align-items: center;

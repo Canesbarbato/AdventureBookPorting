@@ -159,39 +159,10 @@ async function handleAdventureFileUpload(event: Event) {
         </p>
       </div>
 
-      <div class="hero-actions">
-        <button
-          type="button"
-          class="btn btn-primary"
-          :disabled="!store.selectedAdventure"
-          @click="startNew"
-        >
-          New Adventure
-        </button>
-
-        <button
-          type="button"
-          class="btn"
-          :disabled="!store.mostRecentRestorableSave"
-          @click="continueMostRecent"
-        >
-          Continue Game
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-ghost"
-          @click="showLoadModal = true"
-        >
-          Saved Games ({{ store.saves.length }})
-        </button>
-        <button type="button" class="btn btn-ghost" @click="router.push({ name: 'story-creator' })">
-          Story Creator
-        </button>
+      <div v-if="store.mostRecentRestorableSave" class="resume-area">
+        <p class="resume-label">Your journey awaits</p>
+        <button type="button" class="btn btn-primary" @click="continueMostRecent">Continue Game</button>
       </div>
-      <button type="button" class="concept-link" @click="router.push({ name: 'layout-concept' })">
-        Explore layout concepts <span aria-hidden="true">→</span>
-      </button>
 
       <p v-if="store.errorMessage" class="error-banner" role="alert">
         {{ store.errorMessage }}
@@ -314,7 +285,7 @@ async function handleAdventureFileUpload(event: Event) {
 
     <section class="panel stack-md" aria-label="Adventure selection">
       <div class="panel-header">
-        <h2 class="panel-title">Select Adventure</h2>
+        <div><p class="section-kicker">Your next journey</p><h2 class="panel-title">Select Adventure</h2></div>
         <label class="btn btn-sm" tabindex="0">
           Import JSON
           <input
@@ -359,6 +330,19 @@ async function handleAdventureFileUpload(event: Event) {
           <strong>Import JSON</strong> above to load a licensed adventure file in the browser.
         </p>
       </div>
+      <div class="adventure-action">
+        <p class="small-text" v-if="store.selectedAdventure">Selected: <strong>{{ store.selectedAdventure.title }}</strong></p>
+        <button type="button" class="btn btn-primary" :disabled="!store.selectedAdventure" @click="startNew">New Adventure</button>
+      </div>
+    </section>
+
+    <section class="panel tools-panel" aria-labelledby="tools-title">
+      <h2 id="tools-title" class="panel-title">Your tools</h2>
+      <div class="tools-actions">
+        <button type="button" class="btn btn-ghost" @click="showLoadModal = true">Saved Games ({{ store.saves.length }})</button>
+        <button type="button" class="btn btn-ghost" @click="router.push({ name: 'story-creator' })">Story Creator</button>
+        <button type="button" class="concept-link" @click="router.push({ name: 'layout-concept' })">Explore layout concepts <span aria-hidden="true">→</span></button>
+      </div>
     </section>
 
     <BrowserAdventureImporter />
@@ -376,6 +360,19 @@ async function handleAdventureFileUpload(event: Event) {
 </template>
 
 <style scoped>
+.resume-area { display: grid; gap: .45rem; justify-items: start; }
+.resume-label, .section-kicker { margin: 0; color: var(--text-muted); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; }
+.section-kicker { margin-bottom: .3rem; }
+.adventure-action { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding-top: .5rem; }
+.adventure-action p { margin: 0; }
+.adventure-action p strong { color: var(--text-primary); }
+.tools-panel, .tools-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
+.tools-panel { justify-content: space-between; }
+@media (max-width: 640px) {
+  .resume-area, .resume-area .btn, .adventure-action .btn { width: 100%; }
+  .adventure-action, .tools-panel, .tools-actions { align-items: stretch; flex-direction: column; }
+  .tools-actions .btn { width: 100%; }
+}
 .hero-panel {
   display: flex;
   flex-direction: column;
