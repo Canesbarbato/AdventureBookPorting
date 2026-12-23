@@ -74,11 +74,11 @@ const resolvedDisciplines = computed(() =>
               {{ character.endurance.current }} / {{ character.endurance.maximum }}
             </span>
           </span>
-          <span class="stat-pill">
+          <span class="stat-pill secondary-stat">
             <span class="stat-label">Gold</span>
             <span class="stat-val">{{ character.inventory.beltPouch.goldCrowns }}</span>
           </span>
-          <span class="stat-pill">
+          <span class="stat-pill secondary-stat">
             <span class="stat-label">Meals</span>
             <span class="stat-val">{{ character.inventory.meals }}</span>
           </span>
@@ -106,6 +106,7 @@ const resolvedDisciplines = computed(() =>
     </div>
 
     <div v-if="expanded" class="summary-details">
+      <div class="mobile-resources small-text">Gold {{ character.inventory.beltPouch.goldCrowns }} · Meals {{ character.inventory.meals }}</div>
       <div>
         <div class="small-text" style="margin-bottom: 0.35rem">
           {{ ruleProfile.name }} abilities
@@ -149,7 +150,7 @@ const resolvedDisciplines = computed(() =>
   flex-direction: column;
   gap: 0.5rem;
   flex: 1;
-  min-width: 210px;
+  min-width: 0;
 }
 
 .char-name {
@@ -201,5 +202,16 @@ const resolvedDisciplines = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+}
+
+.mobile-resources { display: none; }
+@media (max-width: 600px) {
+  .summary-bar { padding: .75rem; }
+  .summary-top { align-items: center; }
+  .summary-identity { flex: 1 1 100%; }
+  .summary-actions { width: 100%; }
+  .summary-actions .btn { width: 100%; min-height: 44px; }
+  .stat-pill.secondary-stat { display: none; }
+  .mobile-resources { display: block; }
 }
 </style>

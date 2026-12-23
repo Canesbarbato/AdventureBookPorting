@@ -152,6 +152,8 @@ function toggleDebugMode() {
       <p v-if="saveNotice" class="save-toast" role="status">{{ saveNotice }}</p>
       <p v-if="store.errorMessage" class="error-banner" role="alert">{{ store.errorMessage }}</p>
 
+      <CharacterSummaryBar :character="state.character" />
+
       <div class="adventure-layout">
         <div class="story-column stack-md">
           <article id="story-content" tabindex="-1" class="panel stack-md story-page" aria-labelledby="story-title">
@@ -338,7 +340,7 @@ function toggleDebugMode() {
           <details class="utility-drawer">
             <summary>
               <span class="utility-icon" aria-hidden="true"></span>
-              <span>Action Chart & Tools</span>
+              <span>Tools</span>
               <span class="utility-drawer-hint">Inventory · dice · log</span>
             </summary>
 
@@ -381,8 +383,6 @@ function toggleDebugMode() {
           </details>
         </aside>
       </div>
-
-      <CharacterSummaryBar :character="state.character" />
 
       <SaveLoadModal
         v-if="saveModalMode"
@@ -705,12 +705,16 @@ function toggleDebugMode() {
 
 .adventure-layout {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "tools" "story";
   gap: 1rem;
   align-items: start;
 }
 
+.story-column { grid-area: story; min-width: 0; }
+
 .utility-column {
+  grid-area: tools;
   min-width: 0;
 }
 
@@ -774,7 +778,8 @@ function toggleDebugMode() {
 
 @media (min-width: 860px) {
   .adventure-layout {
-    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    grid-template-columns: minmax(0, 68ch) minmax(260px, 1fr);
+    grid-template-areas: "story tools";
     gap: 1.35rem;
   }
 }
@@ -794,10 +799,14 @@ function toggleDebugMode() {
   padding: 0.85rem 1rem;
   background: var(--bg-elevated);
   border-color: var(--border-accent);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  align-items: flex-start;
 }
 
 .choice-label {
   flex: 1;
+  min-width: 0;
 }
 
 .choice-hint {
